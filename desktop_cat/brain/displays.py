@@ -75,9 +75,9 @@ class Displays:
                 return m
         return None
 
-    def neighbors(self):
-        """Displays Gizmo can reach from here: [('side'|'up'|'down', direction, monitor)]."""
-        cur = self.current_monitor()
+    def neighbors(self, cur=None):
+        """Displays reachable from `cur` (default: Gizmo's display): [('side'|'up'|'down', direction, monitor)]."""
+        cur = cur or self.current_monitor()
         if not cur:
             return []
         cl, ct, cr, cb = cur['g']

@@ -54,6 +54,41 @@ is already up calls Gizmo over to your cursor.
 - **Call Gizmo, Nap time / Wake up**
 - **Size** (2×, 3×, 4×), **Sounds**, **Start on login**, **Hide for 30 minutes**, **Quit**
 
+## Voice commands
+
+Gizmo understands spoken instructions, transcribed offline on your computer with Whisper.
+
+Set it up once. This downloads about 550 MB, into `~/.local/share/desktop-cat`:
+
+```bash
+desktop-cat voice-setup
+```
+
+You can also use "Set up voice commands…" in the menu.
+
+**Talking to Gizmo:**
+- **Push-to-talk:** middle-click Gizmo, choose "Listen" in the menu, or bind `desktop-cat listen` to a key. Gizmo turns to you with an ear bubble while it listens.
+- **Wake word:** tick "Listen for "Gizmo, …"" in the menu, then say for example "Gizmo, climb up". The microphone stays on while this is ticked.
+
+**Things to say:**
+- climb up / climb down / hang from the window
+- follow me / come here / stop / stay
+- go to the left (top, bottom, other) screen
+- go left / go right
+- sit / lie down / roll over / spin / meow / stretch / jump
+- go to sleep / wake up
+- dinner / treat (fish, chicken, creamy, catnip)
+- laser / feather / yarn / mouse / zoomies
+- good girl / no!
+
+Gizmo is a cat, so about one trick in eight gets ignored with a flick of the ear. Practical requests (food, treats, toys, stop, hide) always work.
+
+To give an instruction by typing instead:
+
+```bash
+desktop-cat say climb up
+```
+
 ## What Gizmo does on its own
 
 - **Needs:**
@@ -107,6 +142,7 @@ desktop-cat nap | wake
 desktop-cat pet [seconds] | poke | boop
 desktop-cat clear                put away bowl, treats and toys
 desktop-cat travel [up|down|side] wander to a neighbouring display
+desktop-cat listen | say <words> | wake-word on|off | voice-setup
 desktop-cat hide [minutes] | show | quit
 ```
 

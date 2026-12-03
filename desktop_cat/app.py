@@ -24,6 +24,7 @@ from .host import PetWindow  # noqa: E402
 from .props_win import Prop  # noqa: E402
 from .sounds import Sounds  # noqa: E402
 from .sprites import load_sheets  # noqa: E402
+from . import voice as voice_mod  # noqa: E402
 
 FPS = 30
 NAME = config.SPEC['identity']['name']
@@ -43,6 +44,7 @@ ICONS = {
     '...': (['.......', '.......', '.......', '.......', '.......', 'K.K.K..'], {'K': (0.23, 0.14, 0.08)}),
     'z': (['ZZZZ', '..Z.', '.Z..', 'ZZZZ'], {'Z': (0.35, 0.45, 0.78)}),
     'note': (['..NN', '..N.', '..N.', 'NNN.', 'NNN.'], {'N': (0.75, 0.42, 0.12)}),
+    'ear': (['K.....K', 'KK...KK', 'KPK.KPK', 'KPPKPPK', 'KKKKKKK'], {'K': (0.85, 0.48, 0.18), 'P': (0.96, 0.6, 0.65)}),
 }
 
 
@@ -90,6 +92,9 @@ class App:
         self.wnck.connect('window-opened', self.on_window_opened)
 
         self.brain = Brain(self, self.data)
+        self.voice = voice_mod.Voice(self)
+        if self.settings.get('wake_word') and voice_mod.available():
+            self.voice.set_wake(True)
         self.win.show_all()
         self.last = time.monotonic()
         self._timers = {'win': 0.0, 'idle': 0.0, 'save': 60.0}
@@ -436,6 +441,8 @@ class App:
             return True
         if ev.button == 1:
             self.press = {'x': ev.x_root, 'y': ev.y_root, 'drag': False, 'hist': []}
+        elif ev.button == 2:
+            self.voice.listen()
         elif ev.button == 3:
             self.show_menu(ev)
         return True
@@ -529,6 +536,14 @@ class App:
         to.set_submenu(toys)
         m.append(to)
         self._item(m, 'Call %s' % NAME, b.call)
+        if voice_mod.available():
+            self._item(m, 'Listen (say an instruction)', self.voice.listen)
+            ww = Gtk.CheckMenuItem(label='Listen for “%s, …”' % NAME)
+            ww.set_active(bool(self.settings.get('wake_word')))
+            ww.connect('toggled', lambda w: self.voice.set_wake(w.get_active()))
+            m.append(ww)
+        else:
+            self._item(m, 'Set up voice commands…', self.voice.setup)
         if b.sleeping:
             self._item(m, 'Wake up', b.wake)
         else:
@@ -662,6 +677,12 @@ class App:
             self.hide(float(arg or 30) * 60)
         elif cmd == 'show':
             self.summon()
+        elif cmd == 'listen':
+            self.voice.listen()
+        elif cmd == 'say' and len(words) > 1:
+            self.voice.command(' '.join(words[1:]))
+        elif cmd == 'wake-word':
+            self.voice.set_wake(arg == 'on')
         elif cmd == 'travel':                    # travel up|down|side (to a neighbouring display)
             opts = [o for o in b.neighbors() if arg is None or o[0] == arg]
             cur = b.current_monitor()
@@ -718,6 +739,7 @@ class App:
     def quit(self, *_):
         self.save()
         self.sounds.stop()
+        self.voice.stop()
         Gtk.main_quit()
         return False
 
@@ -779,6 +801,10 @@ Commands for a running Gizmo:
   nap | wake            send to sleep / wake up
   pet [seconds] | poke | boop
   clear                 put away the bowl, treats and toys
+  listen                listen for a spoken instruction (needs voice-setup once)
+  say <words>           give an instruction in words, e.g. say climb up
+  wake-word on|off      always listen for "Gizmo, ..."
+  voice-setup           install voice commands (Whisper, runs offline)
   travel [up|down|side] wander to a neighbouring display
   hide [minutes] | show | quit
 '''
@@ -788,6 +814,9 @@ def main():
     args = sys.argv[1:]
     if args and args[0] in ('-h', '--help', 'help'):
         print(USAGE)
+        return
+    if args and args[0] == 'voice-setup':
+        voice_mod.setup_cli()
         return
     lock_path = os.path.join(RUNTIME, 'desktop-cat.lock')
     lock = open(lock_path, 'a+')

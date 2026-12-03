@@ -17,7 +17,9 @@ The behaviour is split by feature into mixins, combined into `Brain` here:
   windows    window tops, getting down, new windows, maximised windows
   displays   screen edges and travelling between monitors
   events     entry points called by the app
+  commands   spoken/typed instructions (climb up, follow me, sit...)
 """
+from .commands import Commands
 from .core import Core
 from .decide import Decide
 from .displays import Displays
@@ -31,7 +33,7 @@ from .sleep import Sleep
 from .windows import Windows
 
 
-class Brain(Events, Reactions, Displays, Windows, Moods, Play, Food, Sleep, Idle, Decide, Core):
+class Brain(Commands, Events, Reactions, Displays, Windows, Moods, Play, Food, Sleep, Idle, Decide, Core):
     """Gizmo."""
 
 

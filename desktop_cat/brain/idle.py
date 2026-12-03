@@ -50,13 +50,14 @@ class Idle:
             tx = right if self.x < (left + right) / 2 else left
             yield from self.walk_to(tx, 'zoomies', near=8)
 
-    def t_follow(self):
+    def t_follow(self, dur=None):
         yield
         t = 0.0
+        dur = dur or random.uniform(8, 16)
         still_since = None
         last = None
         swat_after = self.effect('swat_cursor_when_still_s', 0) or 0
-        while t < random.uniform(8, 16):
+        while t < dur:
             dt = yield
             t += dt
             cx = self.cursor_x()
