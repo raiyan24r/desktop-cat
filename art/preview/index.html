@@ -1,0 +1,198 @@
+<title>Gizmo Animations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a sticky control strip over a wrapping grid of animation cards, grouped by action family; each card plays one animation in the chosen view(s). */
+:root {
+  --bg: #e9eef3;          /* cool desktop-wallpaper grey-blue */
+  --panel: #ffffff;
+  --ink: #2b2118;         /* Gizmo's outline brown */
+  --muted: #6d665f;
+  --line: #d6dde4;
+  --accent: #e07d26;      /* Gizmo orange */
+  --stage: #f6f8fa;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161b22; --panel: #1f262f; --ink: #f3ece4; --muted: #a59d94;
+    --line: #2e3742; --accent: #f29a4a; --stage: #262e38; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161b22; --panel: #1f262f; --ink: #f3ece4; --muted: #a59d94;
+  --line: #2e3742; --accent: #f29a4a; --stage: #262e38; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+.wrap { max-width: 1240px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px; }
+header { display: grid; gap: 6px; margin-bottom: 16px; }
+h1 { font-family: var(--font-pixel); font-weight: 700; font-size: clamp(22px, 4vw, 32px); margin: 0; letter-spacing: 0.02em; }
+.sub { color: var(--muted); margin: 0; max-width: 68ch; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-block: 10px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.seg span { font-family: var(--font-pixel); font-size: 11px; color: var(--muted); margin-right: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+button { font: 500 13px var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h2 { font-family: var(--font-pixel); font-size: 15px; margin: 28px 0 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.grid.all { grid-template-columns: 1fr; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; min-width: 0; }
+.card .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.card .name { font-family: var(--font-pixel); font-size: 13px; }
+.card .info { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.views { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.view { display: grid; gap: 3px; justify-items: center; flex: 0 0 auto; }
+.view small { color: var(--muted); font-size: 10px; font-family: var(--font-pixel); text-transform: lowercase; }
+canvas { image-rendering: pixelated; background: var(--stage); border-radius: 4px; display: block; }
+.stage-checker canvas { background-color: var(--stage);
+  background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%), linear-gradient(-45deg, var(--line) 25%, transparent 25%),
+  linear-gradient(45deg, transparent 75%, var(--line) 75%), linear-gradient(-45deg, transparent 75%, var(--line) 75%);
+  background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0; }
+.empty { color: var(--muted); padding: 24px 0; }
+@media (prefers-reduced-motion: reduce) { .note-motion { display: block; } }
+.note-motion { display: none; color: var(--muted); font-size: 12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Gizmo &middot; all animations</h1>
+    <p class="sub">All 123 animations for Gizmo the kitten, each drawn from all six angles, with the box, bed, treats and toys. Every frame comes from the same pixel rig, so the look stays consistent across views. In window-edge animations a dashed line marks the edge Gizmo is on. Use the controls to show one angle across every animation or all six side by side.</p>
+    <p class="note-motion">Your system asks for reduced motion, so animations play at half speed.</p>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="Preview controls">
+    <div class="seg" id="viewSeg"><span>View</span></div>
+    <div class="seg" id="sizeSeg"><span>Size</span></div>
+    <div class="seg" id="bgSeg"><span>Stage</span></div>
+  </div>
+
+  <div id="groups"><p class="empty">Loading sprites&hellip;</p></div>
+</div>
+
+<script>
+const VIEW_LABELS = { right: 'right', front_right: 'front-right', front: 'front', front_left: 'front-left', left: 'left', back: 'back' };
+const GROUPS = [
+  ['Idle', ['idle_stand', 'idle_sit', 'loaf', 'blink', 'slow_blink', 'tail_swish', 'look_around', 'look_up', 'head_tilt', 'ear_twitch']],
+  ['Moving', ['walk', 'tiptoe', 'trot', 'run', 'zoomies', 'sneak_low', 'turn', 'skid_stop', 'trip_and_tumble']],
+  ['Jumping, climbing & window edges', ['jump_up', 'fall', 'land', 'hop_down', 'climb_wall', 'climb_wall_down', 'hang_below', 'hang_from_edge', 'misjudged_jump_scramble', 'climb_up_edge']],
+  ['Eating', ['eat', 'eat_head_lowered', 'eat_lying_down', 'chew_with_head_tilt', 'gobble_hungry', 'nibble_no_bowl', 'eat_treat_from_floor', 'eat_treat_from_cursor', 'lick_creamy_treat', 'lick_lips', 'tongue_blep', 'drink_water_lapping', 'sniff_food_refuse', 'beg_food', 'beg_sit_pretty']],
+  ['Sleeping', ['sit_down', 'lie_down', 'fall_asleep', 'sleep_doze_sitting', 'sleep_loaf', 'sleep_curled', 'sleep_donut', 'sleep_tail_over_nose', 'sleep_paw_over_eyes', 'sleep_side_stretched', 'sleep_belly_up', 'sleep_upside_down', 'sleep_off_window_edge', 'sleep_in_box', 'sleep_on_bed', 'dream_twitch', 'wake_up', 'stretch', 'yawn']],
+  ['Grooming', ['groom_paw', 'wash_face', 'groom_back', 'groom_belly_leg_up', 'scratch_ear', 'shake_off']],
+  ['Affection', ['meow', 'being_petted', 'chin_scratch', 'belly_rub', 'belly_trap_grab', 'head_bonk', 'rub_figure_eight', 'purr_knead', 'purr_leaning', 'boop_reaction']],
+  ['Play & toys', ['crouch_stalk', 'butt_wiggle', 'pounce', 'bat_paw', 'double_paw_swat', 'hind_leg_stand_swat', 'bunny_kick_on_back', 'carry_toy_in_mouth', 'toss_toy', 'chase_tail_spin', 'tangled_in_yarn', 'chatter', 'peek_from_box', 'catnip_roll']],
+  ['Naughty', ['swat_cursor', 'bite_cursor_run', 'push_off_edge_stare', 'tip_bowl', 'scratch_window', 'stare_down', 'fake_sleep_ambush', 'hide_ears_only', 'tail_flick_face', 'guilty_freeze']],
+  ['Needy', ['plead_eyes', 'paw_tap', 'loud_meow', 'hungry_meow_long', 'belly_flop', 'bring_toy_drop', 'point_at_bowl', 'sulk_back_turned']],
+  ['Reactions', ['mew_tiny', 'startled', 'annoyed_tail_lash', 'ears_back', 'happy_spin', 'head_bob_music', 'watch_typing', 'paw_at_typing', 'sniff', 'held_dangle', 'thrown_flail', 'dizzy']],
+];
+const state = { view: 'all', scale: 3, bg: 'plain' };
+try { Object.assign(state, JSON.parse(localStorage.getItem('gizmo-preview') || '{}')); } catch (e) {}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let index = null, sheets = {}, players = [];
+
+function save() { try { localStorage.setItem('gizmo-preview', JSON.stringify(state)); } catch (e) {} }
+
+function segment(id, options, key) {
+  const el = document.getElementById(id);
+  options.forEach(([value, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.dataset.value = value;
+    b.setAttribute('aria-pressed', String(state[key] === value));
+    b.addEventListener('click', () => {
+      state[key] = value; save();
+      el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.value === String(value))));
+      build();
+    });
+    el.appendChild(b);
+  });
+}
+
+function build() {
+  document.body.classList.toggle('stage-checker', state.bg === 'checker');
+  const root = document.getElementById('groups');
+  root.innerHTML = '';
+  players = [];
+  const views = state.view === 'all' ? index.views : [state.view];
+  for (const [title, names] of GROUPS) {
+    const present = names.filter(n => index.anims[n]);
+    if (!present.length) continue;
+    const h = document.createElement('h2'); h.textContent = title; root.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid' + (state.view === 'all' ? ' all' : '');
+    for (const name of present) {
+      const meta = index.anims[name];
+      const card = document.createElement('div'); card.className = 'card';
+      card.innerHTML = `<div class="meta"><span class="name">${name.replace(/_/g, ' ')}</span>
+        <span class="info">${meta.frames} frames &middot; ${meta.fps} fps${meta.loop ? ' &middot; loop' : ''}</span></div>`;
+      const row = document.createElement('div'); row.className = 'views';
+      for (const v of views) {
+        const wrap = document.createElement('div'); wrap.className = 'view';
+        const c = document.createElement('canvas');
+        const px = index.size * state.scale;
+        c.width = px; c.height = px; c.style.width = px + 'px'; c.style.height = px + 'px';
+        c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} from the ${VIEW_LABELS[v]}`);
+        const lab = document.createElement('small'); lab.textContent = VIEW_LABELS[v];
+        wrap.append(c, lab); row.appendChild(wrap);
+        players.push({ ctx: c.getContext('2d'), name, meta, row: index.views.indexOf(v), px, t0: performance.now() });
+      }
+      card.appendChild(row); grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+}
+
+function frameFor(p, now) {
+  const fps = p.meta.fps * (reduce ? 0.5 : 1);
+  const f = Math.floor((now - p.t0) / 1000 * fps);
+  const n = p.meta.frames;
+  if (p.meta.loop) return f % n;
+  const cycle = n + Math.ceil(fps * 0.9);          // hold the last frame, then replay
+  return Math.min(f % cycle, n - 1);
+}
+
+function tick(now) {
+  for (const p of players) {
+    const img = sheets[p.name];
+    if (!img) continue;
+    const f = frameFor(p, now);
+    if (f === p.last) continue;
+    p.last = f;
+    p.ctx.imageSmoothingEnabled = false;
+    p.ctx.clearRect(0, 0, p.px, p.px);
+    p.ctx.drawImage(img, f * index.size, p.row * index.size, index.size, index.size, 0, 0, p.px, p.px);
+    if (p.meta.anchor && p.meta.anchor.startsWith('ledge')) {
+      const s = p.px / index.size;
+      const y = Math.round((46 - parseInt(p.meta.anchor.slice(5), 10)) * s) + 0.5;
+      p.ctx.save();
+      p.ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      p.ctx.setLineDash([4, 3]);
+      p.ctx.beginPath(); p.ctx.moveTo(0, y); p.ctx.lineTo(p.px, y); p.ctx.stroke();
+      p.ctx.restore();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+(async function init() {
+  try {
+    index = await (await fetch('sprites/index.json')).json();
+  } catch (e) {
+    document.getElementById('groups').innerHTML = '<p class="empty">The sprite index could not be loaded. Reload the page to try again.</p>';
+    return;
+  }
+  segment('viewSeg', [['all', 'All six'], ...index.views.map(v => [v, VIEW_LABELS[v]])], 'view');
+  segment('sizeSeg', [[2, '2×'], [3, '3×'], [4, '4×']], 'scale');
+  segment('bgSeg', [['plain', 'Plain'], ['checker', 'Checker']], 'bg');
+  await Promise.all(Object.keys(index.anims).map(n => new Promise(res => {
+    const img = new Image(); img.onload = () => { sheets[n] = img; res(); }; img.onerror = res; img.src = `sprites/${n}.png`;
+  })));
+  build();
+  requestAnimationFrame(tick);
+})();
+</script>

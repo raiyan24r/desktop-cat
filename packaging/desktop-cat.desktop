@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Gizmo
+GenericName=Desktop Cat
+Comment=A pixel-art kitten that lives on your desktop
+Exec=desktop-cat
+Icon=desktop-cat
+Terminal=false
+StartupNotify=false
+Categories=Game;Amusement;
+Keywords=cat;kitten;pet;desktop;pixel;

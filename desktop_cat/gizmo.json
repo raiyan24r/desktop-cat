@@ -1,0 +1,894 @@
+{
+  "$comment": "Single source of truth for Gizmo. Units: art px = pixels of the 48x48 sprite; screen px = after scaling. Rates are per real minute unless noted. Traits are 0..1.",
+  "version": 1,
+  "package_version": "1.0.0",
+  "identity": {
+    "name": "Gizmo",
+    "species": "domestic shorthair",
+    "sex": "unspecified",
+    "age": {
+      "stage": "kitten",
+      "months": 4,
+      "grows_up": false
+    },
+    "coat": "orange & white tabby",
+    "eye_color": "kitten blue",
+    "voice": "retro chiptune"
+  },
+  "art": {
+    "style": "retro pixel art, detailed and cute; hard 1px dark outline, 2-tone cel shading plus 1 highlight, no anti-aliasing, no dithering on the body",
+    "canvas": {
+      "width": 48,
+      "height": 48,
+      "anchor": "bottom-center (feet on row 46, x=24)"
+    },
+    "screen_scale": {
+      "default": 3,
+      "options": [
+        2,
+        3,
+        4
+      ],
+      "filter": "nearest-neighbour"
+    },
+    "palette": {
+      "outline": "#3B2314",
+      "orange_base": "#F0913A",
+      "orange_shade": "#D06E22",
+      "orange_light": "#FFB566",
+      "stripe": "#B4561A",
+      "white_base": "#FFF8F0",
+      "white_shade": "#E3D5CA",
+      "nose": "#F28C9C",
+      "inner_ear": "#F7B3BC",
+      "paw_beans": "#F08C9A",
+      "iris": "#6FB7E8",
+      "iris_shade": "#3E86C0",
+      "pupil": "#1E1410",
+      "eye_shine": "#FFFFFF",
+      "mouth": "#8A3B3B",
+      "tongue": "#F2828F",
+      "blush": "#F7A1A8",
+      "shadow": "#00000033"
+    },
+    "proportions": {
+      "$comment": "Kitten read: smaller cat overall, head moderately large but not oversized, very big eyes, short button muzzle, wide-set rounded ears, stubby legs, short tapered tail, round pudgy body, baby-fluff tufts.",
+      "overall_height_standing": 26,
+      "head": {
+        "width": 17,
+        "height": 14,
+        "ratio_to_body": 0.8
+      },
+      "eyes": {
+        "size": "5x6 art px, set low and wide on the face"
+      },
+      "muzzle": "short and rounded, barely protrudes in profile",
+      "ears": {
+        "size": "5x5",
+        "shape": "wide base, rounded tip, set wide apart"
+      },
+      "body": {
+        "length": 17,
+        "height": 11,
+        "shape": "round pudgy bean, little belly"
+      },
+      "legs": {
+        "length": 4,
+        "thickness": 4,
+        "note": "stubby"
+      },
+      "tail": {
+        "length": 10,
+        "thickness": 3,
+        "shape": "short, thick at base, tapering to a rounded tip"
+      },
+      "fluff": "1-2px tufts on cheeks, chest and the top of the head",
+      "sitting_height": 29,
+      "lying_height": 14
+    },
+    "markings": {
+      "back": "orange with 4 darker tabby stripes across the back",
+      "forehead": "tabby 'M' in stripe colour",
+      "cheeks": "one thin stripe on each cheek",
+      "muzzle": "white, including chin",
+      "chest": "white bib from chin to front legs",
+      "belly": "white",
+      "paws": "white socks on all four, front socks to the wrist, back socks to the ankle",
+      "tail": "orange with 4 darker rings, orange tip",
+      "legs": "orange above the socks"
+    },
+    "face": {
+      "eyes": {
+        "size": "5x6 art px each",
+        "shape": "big round kitten eyes",
+        "pupil": "round, dilates to fill when playful/hunting, narrows to slits in bright mood",
+        "shine": "2px top-left highlight + 1px lower glint",
+        "blink_every_s": [
+          3,
+          7
+        ]
+      },
+      "expressions": [
+        "neutral",
+        "happy (^ ^)",
+        "sleepy (half-lid)",
+        "asleep (closed curve)",
+        "wide (playful/startled)",
+        "naughty (half-lid with smirk)",
+        "annoyed (flat lids)",
+        "pleading (huge pupils)",
+        "slow-blink (love)"
+      ],
+      "nose": "2x2 pink triangle",
+      "mouth": "tiny ':3' line; opens for meow, yawn, hiss, and a 1px tongue blep",
+      "whiskers": "3 per side, 1px light cream, extend 4px past head",
+      "blush": "1x2 pink cheeks when happy or being petted"
+    },
+    "ears": {
+      "size": "6x7 art px, slightly oversized (kitten)",
+      "inner": "pink with a 1px cream tuft",
+      "positions": [
+        "up (neutral)",
+        "forward (curious/hunting)",
+        "swivel (listening, one ear)",
+        "sideways (sleepy/unsure)",
+        "flat back (annoyed/scared)",
+        "twitch (asleep, poked)"
+      ]
+    },
+    "paws": {
+      "colour": "white socks",
+      "beans": "visible pink beans on the front view and when kneading or batting",
+      "states": [
+        "planted",
+        "lifted",
+        "kneading",
+        "batting",
+        "tucked (loaf)",
+        "outstretched (stretch)"
+      ]
+    },
+    "tail": {
+      "positions": [
+        "up (happy)",
+        "question-mark (curious/greeting)",
+        "low sway (relaxed)",
+        "wrapped around paws (sitting)",
+        "curled around body (sleeping)",
+        "puffed bottle-brush (startled/zoomies)",
+        "lashing (annoyed)",
+        "twitching tip (hunting)"
+      ]
+    },
+    "views": {
+      "count": 6,
+      "directions": [
+        "right",
+        "front_right",
+        "front",
+        "front_left",
+        "left",
+        "back"
+      ],
+      "rule": "Every animation is drawn in all 6 views. left is NOT a mirror of right (stripes and the cheek tuft are asymmetric), drawn separately."
+    }
+  },
+  "movement": {
+    "speeds_screen_px_per_s": {
+      "tiptoe": 25,
+      "walk": 55,
+      "trot": 130,
+      "run": 260,
+      "zoomies": 380
+    },
+    "gravity_screen_px_per_s2": 1800,
+    "jump": {
+      "max_height_screen_px": 220,
+      "can_jump_onto_windows": true,
+      "hesitates_before_big_jumps": true
+    },
+    "turn": {
+      "via_view": "right -> front_right -> front -> front_left -> left",
+      "time_s": 0.25
+    },
+    "floor": "bottom of the monitor work area, or the top edge of a window it's standing on",
+    "edges": "turns around at the monitor edge; can be dragged to another monitor",
+    "clumsiness": {
+      "$comment": "kitten",
+      "trip_chance_per_minute_running": 0.15,
+      "misjudged_jump_chance": 0.1
+    }
+  },
+  "personality": {
+    "traits": {
+      "cuddly": 0.85,
+      "naughty": 0.75,
+      "curious": 0.9,
+      "playful": 0.9,
+      "lazy": 0.25,
+      "sassy": 0.2,
+      "vocal": 0.6,
+      "brave": 0.45
+    },
+    "summary": "A cuddly, curious troublemaker. Loves you, follows your cursor everywhere, and does naughty things mostly to get your attention."
+  },
+  "needs": {
+    "$comment": "Each need runs 0..100 (100 = fully satisfied).",
+    "hunger": {
+      "full_to_hungry_hours": 3.0,
+      "asks_below": 35,
+      "begs_below": 15,
+      "meal_restores": 60,
+      "treat_restores": 15,
+      "eating_time_s": 8
+    },
+    "energy": {
+      "awake_drain_full_hours": 1.2,
+      "sleep_restore_full_minutes": 30,
+      "seeks_nap_below": 30,
+      "target_sleep_share": 0.4,
+      "zoomies_cost_per_s": 1.5
+    },
+    "affection": {
+      "full_to_lonely_minutes": 60,
+      "asks_below": 35,
+      "pet_restores_per_s": 9,
+      "overstimulated_after_s": 40
+    },
+    "fun": {
+      "full_to_bored_minutes": 40,
+      "bored_below": 30,
+      "play_restores_per_s": 5
+    },
+    "offline": "When the app wasn't running, needs decay at half speed and never drop below 20; energy is full if away > 30 min."
+  },
+  "schedule": {
+    "mode": "blend of your day and cat habits",
+    "periods": [
+      {
+        "from": "05:30",
+        "to": "07:30",
+        "mood": "dawn zoomies",
+        "zoomies_weight": 3.0
+      },
+      {
+        "from": "07:30",
+        "to": "12:00",
+        "mood": "perky",
+        "energy_drain": 0.8
+      },
+      {
+        "from": "12:00",
+        "to": "13:30",
+        "mood": "lunch: asks for food",
+        "hunger_ask_bonus": 15
+      },
+      {
+        "from": "13:30",
+        "to": "16:30",
+        "mood": "afternoon nap",
+        "nap_weight": 3.0
+      },
+      {
+        "from": "17:30",
+        "to": "20:00",
+        "mood": "dusk zoomies & play",
+        "zoomies_weight": 2.5,
+        "play_weight": 2.0
+      },
+      {
+        "from": "20:00",
+        "to": "23:00",
+        "mood": "cuddly evening",
+        "affection_ask_weight": 2.0
+      },
+      {
+        "from": "23:00",
+        "to": "05:30",
+        "mood": "quiet night: sleeps, no sounds",
+        "sound": false,
+        "nap_weight": 5.0
+      }
+    ],
+    "user_away": {
+      "idle_minutes": 5,
+      "behaviour": "curls up and sleeps in a corner"
+    },
+    "user_returns": {
+      "behaviour": "wakes, stretches, trots over with a happy chirp"
+    }
+  },
+  "typing": {
+    "watch_and_paw": {
+      "trigger": "typing for > 3 s",
+      "behaviour": "sits facing you (front view), ears forward, bats the air every few keystrokes",
+      "chance": 0.6
+    },
+    "jealous": {
+      "trigger": "continuous typing (< 4 s gaps) for 20 minutes",
+      "behaviour": "walks over, meows, sits in the middle of the bottom of the screen with pleading eyes; stops when petted",
+      "cooldown_minutes": 30
+    },
+    "startle": {
+      "trigger": "> 8 keystrokes per second",
+      "behaviour": "jumps, tail puffs, '!' bubble, then pretends nothing happened",
+      "cooldown_s": 60
+    }
+  },
+  "windows": {
+    "climb_tops": {
+      "enabled": true,
+      "chance_per_minute": 0.3,
+      "behaviour": "jumps onto the focused window's top edge, walks or naps there",
+      "on_window_move": "wobbles and holds on, falls if moved fast",
+      "on_window_close_or_minimize": "falls with a surprised face and lands on its feet"
+    },
+    "investigate_new": {
+      "enabled": true,
+      "behaviour": "walks to the new window, sniffs its edge, sometimes paws it",
+      "chance": 0.5,
+      "cooldown_s": 90
+    },
+    "per_app": [
+      {
+        "name": "code & terminal",
+        "match_class": [
+          "code",
+          "Code",
+          "jetbrains",
+          "gnome-terminal",
+          "kitty",
+          "Alacritty",
+          "org.gnome.Terminal",
+          "tilix"
+        ],
+        "mood": "focused buddy",
+        "effects": {
+          "zoomies_weight": 0.3,
+          "interrupt_weight": 0.4,
+          "typing_watch_chance": 0.9
+        }
+      },
+      {
+        "name": "video & music",
+        "match_class": [
+          "vlc",
+          "mpv",
+          "Spotify",
+          "totem",
+          "Celluloid"
+        ],
+        "match_title": [
+          "YouTube",
+          "Netflix",
+          "Twitch",
+          "Prime Video"
+        ],
+        "mood": "chill",
+        "effects": {
+          "behaviour": "loafs and watches the window; bobs head when audio is playing; naps after 10 min",
+          "nap_weight": 2.5
+        }
+      },
+      {
+        "name": "meetings",
+        "match_class": [
+          "zoom",
+          "Zoom",
+          "teams"
+        ],
+        "match_title": [
+          "Meet -",
+          "Zoom Meeting",
+          "Huddle",
+          "Microsoft Teams"
+        ],
+        "mood": "behaves",
+        "effects": {
+          "sound": false,
+          "zoomies_weight": 0,
+          "naughty_weight": 0,
+          "hide_when_screen_sharing": true
+        }
+      },
+      {
+        "name": "browser",
+        "match_class": [
+          "Google-chrome",
+          "firefox",
+          "Firefox",
+          "Chromium",
+          "Brave-browser"
+        ],
+        "mood": "curious",
+        "effects": {
+          "follow_cursor_weight": 2.5,
+          "swat_cursor_when_still_s": 4
+        }
+      }
+    ]
+  },
+  "interactions": {
+    "pet": {
+      "how": "hover and wiggle the mouse over Gizmo",
+      "reaction": "purr, happy eyes, blush, hearts; leans into it; asleep = purrs without waking",
+      "overstimulated": "rare (sassy 0.2): after a long session, ears flick and it walks off"
+    },
+    "poke": {
+      "how": "left click",
+      "reaction": "chirp, ear flick or little hop; 3 pokes in 4 s = playful swat at the cursor"
+    },
+    "boop": {
+      "how": "double click",
+      "reaction": "nose boop: squint, blush, heart"
+    },
+    "pick_up": {
+      "how": "drag",
+      "reaction": "dangles with paws paddling; can be thrown and lands on its feet"
+    },
+    "feed": {
+      "how": "menu > Feed or double-click the bowl",
+      "reaction": "trots to the bowl, eats, licks lips, grooms"
+    },
+    "treat": {
+      "how": "menu > Treats, then click to drop one, or hold one on the cursor",
+      "reaction": "chirps, sits pretty, takes it, eats; creamy tube = licking; catnip = silly"
+    },
+    "play": {
+      "toys": [
+        "yarn ball (throwable)",
+        "laser pointer (follows cursor, 30 s)",
+        "feather wand (follows cursor while held)"
+      ]
+    },
+    "summon": {
+      "how": "run the app again or menu > Come here",
+      "reaction": "pounces onto the screen near the cursor"
+    },
+    "give_toy": {
+      "how": "menu > Toys > pick a toy, which drops where you click",
+      "reaction": "sniffs it, then plays in the ways listed under toys"
+    },
+    "belly_rub": {
+      "how": "pet while it's lying belly-up",
+      "reaction": "70% happy purr, 30% grabs the cursor and bunny-kicks (playful)"
+    },
+    "chin_scratch": {
+      "how": "pet near the head",
+      "reaction": "tilts its chin up, eyes closed, extra purr"
+    },
+    "tail_touch": {
+      "how": "pet the tail",
+      "reaction": "tail flicks away, looks back at you"
+    },
+    "call_name": {
+      "how": "menu > Call Gizmo",
+      "reaction": "ears perk, trots over (sometimes ignores you, being a cat)"
+    }
+  },
+  "naughty": {
+    "weight": 0.75,
+    "acts": [
+      {
+        "id": "swat_cursor",
+        "desc": "swats the mouse cursor when it rests nearby"
+      },
+      {
+        "id": "bite_cursor",
+        "desc": "gently bites the cursor, then runs off"
+      },
+      {
+        "id": "knock_off_edge",
+        "desc": "slowly pushes the bowl or a toy off a window edge while staring at you"
+      },
+      {
+        "id": "tip_bowl",
+        "desc": "tips the food bowl over and scatters kibble"
+      },
+      {
+        "id": "sit_on_window",
+        "desc": "plants itself in the middle of your focused window's title bar"
+      },
+      {
+        "id": "block_cursor",
+        "desc": "follows the cursor and lies down right in front of where you're pointing"
+      },
+      {
+        "id": "fake_sleep_ambush",
+        "desc": "pretends to sleep, then ambushes the cursor"
+      },
+      {
+        "id": "zoom_across_typing",
+        "desc": "sprints across the screen during long typing"
+      },
+      {
+        "id": "steal_treat",
+        "desc": "snatches a treat before you drop it and runs"
+      },
+      {
+        "id": "scratch_window",
+        "desc": "scratches the side of a window like a scratching post"
+      },
+      {
+        "id": "stare_down",
+        "desc": "sits and stares at you without blinking, then slowly looks away"
+      },
+      {
+        "id": "hide_and_pounce",
+        "desc": "hides behind the screen edge with only ears showing, then pounces"
+      },
+      {
+        "id": "tail_flick_face",
+        "desc": "walks past the cursor flicking its tail through it"
+      }
+    ],
+    "guilty_reaction": "if you poke it right after a naughty act: freezes, flattens ears, 'who, me?' face, then runs off",
+    "never_during": [
+      "meetings",
+      "fullscreen",
+      "quiet night"
+    ]
+  },
+  "sounds": {
+    "style": "retro chiptune (square/triangle waves, short envelopes)",
+    "default_on": true,
+    "volume": 0.45,
+    "set": [
+      "meow",
+      "kitten mew",
+      "chirp (trill)",
+      "hungry meow (long)",
+      "purr (soft noise loop)",
+      "hiss (noise burst)",
+      "chatter (at laser/birds)",
+      "yawn",
+      "eat crunch",
+      "land thump",
+      "happy jingle"
+    ],
+    "max_per_minute": 4,
+    "muted_when": [
+      "meeting app focused",
+      "23:00-05:30",
+      "user muted"
+    ]
+  },
+  "animations_planned": {
+    "$comment": "Each action has variants; every variant is drawn in all 6 views. Frames/fps are set at animation time.",
+    "fps_default": 8,
+    "actions": {
+      "idle": [
+        "stand",
+        "sit",
+        "sit_tail_wrapped",
+        "loaf",
+        "look_around",
+        "look_up",
+        "ear_twitch",
+        "tail_swish",
+        "blink",
+        "slow_blink",
+        "head_tilt"
+      ],
+      "locomotion": [
+        "tiptoe",
+        "walk",
+        "trot",
+        "run",
+        "zoomies",
+        "skid_stop",
+        "turn",
+        "trip_and_tumble",
+        "sneak_low"
+      ],
+      "jump": [
+        "jump_up_to_window",
+        "hop_down",
+        "fall",
+        "land",
+        "misjudged_jump_scramble",
+        "climb_up_edge",
+        "hang_from_edge"
+      ],
+      "eating": [
+        "eat_from_bowl",
+        "eat_head_lowered",
+        "eat_lying_down",
+        "chew_with_head_tilt",
+        "eat_treat_from_floor",
+        "eat_treat_from_cursor",
+        "lick_creamy_treat_tongue_out",
+        "nibble_no_bowl",
+        "gobble_hungry",
+        "lick_lips",
+        "tongue_blep",
+        "drink_water_lapping",
+        "sniff_food_refuse",
+        "beg_sit_pretty"
+      ],
+      "sleeping": [
+        "sleep_regular_sitting_doze",
+        "sleep_loaf",
+        "sleep_curled_donut",
+        "sleep_curled_tail_over_nose",
+        "sleep_side_stretched",
+        "sleep_belly_up",
+        "sleep_upside_down_paws_up",
+        "sleep_hanging_off_window_edge",
+        "sleep_paw_over_eyes",
+        "sleep_in_box",
+        "sleep_on_bed",
+        "dream_twitch_paws",
+        "fall_asleep_head_bob",
+        "wake_up_stretch",
+        "yawn"
+      ],
+      "grooming": [
+        "lick_paw",
+        "wash_face",
+        "groom_back",
+        "groom_belly_leg_up",
+        "scratch_ear",
+        "shake_off"
+      ],
+      "affection": [
+        "being_petted",
+        "chin_scratch",
+        "belly_rub",
+        "belly_trap_grab",
+        "head_bonk",
+        "rub_figure_eight",
+        "knead",
+        "purr_leaning",
+        "boop_reaction",
+        "slow_blink_love"
+      ],
+      "play": [
+        "crouch_stalk",
+        "butt_wiggle",
+        "pounce",
+        "bat_paw",
+        "double_paw_swat",
+        "hind_leg_stand_swat",
+        "bunny_kick_on_back",
+        "carry_toy_in_mouth",
+        "toss_toy",
+        "chase_tail_spin",
+        "tangled_in_yarn",
+        "chatter",
+        "peek_from_box",
+        "catnip_roll"
+      ],
+      "naughty": [
+        "swat_cursor",
+        "bite_cursor_run",
+        "push_off_edge_stare",
+        "tip_bowl",
+        "scratch_window",
+        "stare_down",
+        "fake_sleep_ambush",
+        "hide_ears_only",
+        "tail_flick_face",
+        "guilty_freeze"
+      ],
+      "needy": [
+        "follow_trot",
+        "plead_eyes",
+        "paw_tap",
+        "loud_meow",
+        "hungry_meow_long",
+        "belly_flop",
+        "bring_toy_drop",
+        "sit_in_front",
+        "point_at_bowl",
+        "sulk_back_turned"
+      ],
+      "reactions": [
+        "meow",
+        "mew_tiny",
+        "startled_puff",
+        "annoyed_tail_lash",
+        "ears_back",
+        "happy_spin",
+        "head_bob_music",
+        "watch_typing",
+        "paw_at_typing",
+        "sniff_window",
+        "held_dangle",
+        "thrown_flail",
+        "dizzy"
+      ]
+    },
+    "props_needing_art": [
+      "food bowl (full/half/empty/tipped)",
+      "water bowl",
+      "fish treat",
+      "chicken bite",
+      "creamy treat tube",
+      "catnip biscuit",
+      "yarn ball (+ tangled)",
+      "toy mouse",
+      "feather wand",
+      "jingle ball",
+      "catnip mouse",
+      "laser dot",
+      "cardboard box",
+      "cushion bed",
+      "kibble bits",
+      "hearts",
+      "Zzz",
+      "speech bubbles"
+    ],
+    "total_variants": 119
+  },
+  "props": {
+    "food_bowl": {
+      "states": [
+        "full",
+        "half",
+        "empty",
+        "knocked over"
+      ],
+      "placement": "on the floor or a window top",
+      "refill": "menu > Feed or double-click the bowl"
+    },
+    "treats": {
+      "kinds": [
+        "fish treat",
+        "chicken bite",
+        "creamy lickable tube",
+        "catnip biscuit"
+      ],
+      "how": "menu > Treats: click to drop one, or hold it in the cursor and Gizmo comes to take it",
+      "effects": {
+        "fish treat": "hunger +15",
+        "chicken bite": "hunger +10, love +5",
+        "creamy lickable tube": "tongue-out licking, love +10",
+        "catnip biscuit": "goes silly: rolls, zoomies, then sleepy"
+      },
+      "limit_per_hour": 6,
+      "over_limit": "sniffs it and walks away"
+    },
+    "water_bowl": {
+      "use": "drinks after eating, lapping tongue animation"
+    },
+    "bed": {
+      "how": "optional cushion placed on the floor or a window top; favourite nap spot"
+    },
+    "box": {
+      "how": "cardboard box toy; Gizmo jumps in and peeks out, sleeps in it, if-it-fits-it-sits"
+    }
+  },
+  "toys": {
+    "yarn_ball": {
+      "interaction": [
+        "bat it",
+        "chase it",
+        "roll onto back and bunny-kick it",
+        "carry it in mouth",
+        "tangle in it (comic)",
+        "knock it off a window edge"
+      ],
+      "user": "drag and throw it"
+    },
+    "laser_pointer": {
+      "interaction": [
+        "stalk",
+        "butt-wiggle then pounce",
+        "chatter when it's high up",
+        "spin chasing it",
+        "searches confused when it vanishes"
+      ],
+      "duration_s": 30
+    },
+    "feather_wand": {
+      "interaction": [
+        "jump to catch",
+        "stand on hind legs and swat",
+        "grab and bite",
+        "lie on back batting"
+      ],
+      "user": "the wand follows the cursor while held"
+    },
+    "toy_mouse": {
+      "interaction": [
+        "pounce",
+        "toss it in the air",
+        "carry it to you as a gift and drop it at the cursor",
+        "bat it under a window"
+      ],
+      "user": "throwable"
+    },
+    "jingle_ball": {
+      "interaction": [
+        "dribble it",
+        "startle at its jingle",
+        "chase across the screen"
+      ],
+      "sound": "jingle"
+    },
+    "catnip_mouse": {
+      "interaction": [
+        "rub face on it",
+        "hug and bunny-kick",
+        "roll around",
+        "zoomies afterwards"
+      ],
+      "cooldown_minutes": 60
+    },
+    "cardboard_box": {
+      "interaction": [
+        "jump in",
+        "peek out with ears",
+        "ambush from the box",
+        "sleep in it"
+      ]
+    },
+    "toy_choice": "Gizmo has favourites (from personality): plays longer with them; can bring a toy to you when bored"
+  },
+  "needy": {
+    "triggers": [
+      "love < 35",
+      "hunger < 35",
+      "fun < 30",
+      "ignored for > 45 min while you work",
+      "you return after being away"
+    ],
+    "acts": [
+      {
+        "id": "follow_cursor",
+        "desc": "trots after the cursor everywhere"
+      },
+      {
+        "id": "head_bonk_cursor",
+        "desc": "bonks its head against the cursor"
+      },
+      {
+        "id": "rub_figure_eight",
+        "desc": "weaves around the cursor in figure-eights"
+      },
+      {
+        "id": "plead_eyes",
+        "desc": "sits with huge dilated eyes and a tiny mew"
+      },
+      {
+        "id": "paw_tap",
+        "desc": "taps the cursor with one paw, repeatedly, getting firmer"
+      },
+      {
+        "id": "loud_meow",
+        "desc": "stands and meows insistently (hungry version is longer)"
+      },
+      {
+        "id": "lie_belly_up",
+        "desc": "flops over showing belly (a trap ~30% of the time: grabs the cursor)"
+      },
+      {
+        "id": "bring_toy",
+        "desc": "carries a toy over and drops it at the cursor"
+      },
+      {
+        "id": "sit_in_front",
+        "desc": "sits in front of the focused window, blocking it, until petted"
+      },
+      {
+        "id": "kneading",
+        "desc": "kneads the air/floor with eyes half closed, purring"
+      },
+      {
+        "id": "point_at_bowl",
+        "desc": "sits by the empty bowl, looks at you, looks at the bowl"
+      },
+      {
+        "id": "sulk",
+        "desc": "if still ignored after 10 min: turns its back to you (back view), tail flicking"
+      }
+    ],
+    "escalation": [
+      "gentle (follow, plead)",
+      "insistent (paw tap, meow)",
+      "dramatic (sit in front, belly flop)",
+      "sulk"
+    ]
+  }
+}

@@ -1,0 +1,751 @@
+{
+ "size": 48,
+ "views": [
+  "right",
+  "front_right",
+  "front",
+  "front_left",
+  "left",
+  "back"
+ ],
+ "anims": {
+  "idle_stand": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "idle_sit": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "blink": {
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "slow_blink": {
+   "frames": 5,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "tail_swish": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "look_around": {
+   "frames": 6,
+   "fps": 4,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "head_tilt": {
+   "frames": 5,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "loaf": {
+   "frames": 4,
+   "fps": 3,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "walk": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "trot": {
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "run": {
+   "frames": 6,
+   "fps": 14,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "zoomies": {
+   "frames": 6,
+   "fps": 16,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "turn": {
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "skid_stop": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "sit_down": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "lie_down": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "fall_asleep": {
+   "frames": 6,
+   "fps": 4,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "sleep_curled": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "wake_up": {
+   "frames": 5,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "stretch": {
+   "frames": 6,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "yawn": {
+   "frames": 5,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "groom_paw": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "scratch_ear": {
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "eat": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "lick_lips": {
+   "frames": 6,
+   "fps": 7,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "beg_food": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "meow": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "being_petted": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "purr_knead": {
+   "frames": 6,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "boop_reaction": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "crouch_stalk": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "butt_wiggle": {
+   "frames": 4,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "pounce": {
+   "frames": 6,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "bat_paw": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "jump_up": {
+   "frames": 5,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "fall": {
+   "frames": 2,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "land": {
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "held_dangle": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "scruff"
+  },
+  "startled": {
+   "frames": 5,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "look_up": {
+   "frames": 4,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "ear_twitch": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "tiptoe": {
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sneak_low": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "trip_and_tumble": {
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "hop_down": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "hang_from_edge": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "ledge22"
+  },
+  "misjudged_jump_scramble": {
+   "frames": 6,
+   "fps": 14,
+   "loop": true,
+   "anchor": "ledge22"
+  },
+  "climb_up_edge": {
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "anchor": "ledge22"
+  },
+  "eat_head_lowered": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "eat_lying_down": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "chew_with_head_tilt": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "eat_treat_from_floor": {
+   "frames": 6,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "eat_treat_from_cursor": {
+   "frames": 4,
+   "fps": 5,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "lick_creamy_treat": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "nibble_no_bowl": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "gobble_hungry": {
+   "frames": 4,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "tongue_blep": {
+   "frames": 4,
+   "fps": 3,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "drink_water_lapping": {
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sniff_food_refuse": {
+   "frames": 6,
+   "fps": 5,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "beg_sit_pretty": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_doze_sitting": {
+   "frames": 6,
+   "fps": 3,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_loaf": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_donut": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_tail_over_nose": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_side_stretched": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_belly_up": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_upside_down": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_off_window_edge": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "ledge12"
+  },
+  "sleep_paw_over_eyes": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_in_box": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sleep_on_bed": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "dream_twitch": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "wash_face": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "groom_back": {
+   "frames": 6,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "groom_belly_leg_up": {
+   "frames": 6,
+   "fps": 7,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "shake_off": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "chin_scratch": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "belly_rub": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "belly_trap_grab": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "head_bonk": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "rub_figure_eight": {
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "purr_leaning": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "double_paw_swat": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "hind_leg_stand_swat": {
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "bunny_kick_on_back": {
+   "frames": 6,
+   "fps": 14,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "carry_toy_in_mouth": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "toss_toy": {
+   "frames": 6,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "chase_tail_spin": {
+   "frames": 8,
+   "fps": 14,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "tangled_in_yarn": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "chatter": {
+   "frames": 4,
+   "fps": 14,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "peek_from_box": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "catnip_roll": {
+   "frames": 6,
+   "fps": 7,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "swat_cursor": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "bite_cursor_run": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "push_off_edge_stare": {
+   "frames": 6,
+   "fps": 4,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "tip_bowl": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "scratch_window": {
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "stare_down": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "fake_sleep_ambush": {
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "hide_ears_only": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "tail_flick_face": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "guilty_freeze": {
+   "frames": 4,
+   "fps": 4,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "plead_eyes": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "paw_tap": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "loud_meow": {
+   "frames": 6,
+   "fps": 7,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "hungry_meow_long": {
+   "frames": 8,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "belly_flop": {
+   "frames": 6,
+   "fps": 10,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "bring_toy_drop": {
+   "frames": 6,
+   "fps": 6,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "point_at_bowl": {
+   "frames": 6,
+   "fps": 4,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "sulk_back_turned": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "mew_tiny": {
+   "frames": 3,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "annoyed_tail_lash": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "ears_back": {
+   "frames": 4,
+   "fps": 8,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "happy_spin": {
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "head_bob_music": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "watch_typing": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "paw_at_typing": {
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "sniff": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "thrown_flail": {
+   "frames": 4,
+   "fps": 12,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "dizzy": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "climb_wall": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "climb_wall_down": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "hang_below": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "ledge33"
+  }
+ }
+}

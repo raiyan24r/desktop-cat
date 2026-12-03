@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gizmo (desktop cat)
+Comment=Your pixel kitten
+Exec=desktop-cat
+Icon=desktop-cat
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5
