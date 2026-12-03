@@ -111,6 +111,10 @@ class Core:
         self.task_name = name or getattr(gen, '__name__', '')
         self.app.sounds.purr(False)
         self.sleeping = False
+        for prop in self.app.props:               # drop anything held in the mouth / slept in
+            if prop.carried:
+                prop.carried = False
+                prop.place()
         if self.climbing and name not in ('falling',):
             self.climbing = False
             self.airborne = True                 # let go of the wall and drop

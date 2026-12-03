@@ -47,6 +47,12 @@ class PetWindow(Gtk.Window):
             self.pos = p
             self.move(*p)
 
+    def clear_hit(self):
+        """Make the whole window click-through."""
+        if self._shape != 'none':
+            self._shape = 'none'
+            self.input_shape_combine_region(cairo.Region())
+
     def set_hit_rect(self, x, y, w, h):
         """Only this rectangle (window coords) receives the mouse; the rest is click-through."""
         r = (int(x), int(y), max(1, int(w)), max(1, int(h)))

@@ -137,7 +137,7 @@ class Prop:
         self.win.place(self.x - self.size / 2, self.y - self.size)
         hit = getattr(self, '_hit', None)
         if self.held_by_cursor or self.kind in ('laser', 'feather') or self.carried:
-            self.win.input_shape_combine_region(cairo.Region())
+            self.win.clear_hit()
         elif hit:
             self.win.set_hit_rect(*hit)
         self.win.queue_draw()
@@ -172,6 +172,10 @@ class Prop:
             if self.x < left or self.x > right:
                 self.x = min(max(self.x, left), right)
                 self.vx = -self.vx * 0.6
+            top = self.app.desk.area_at(self.x, max(self.y, 0))[1] + self.size * 0.6
+            if self.y < top:                       # bounce off the top of the screen
+                self.y = top
+                self.vy = abs(self.vy) * 0.3
             left, right, floor, _ = self.app.surface_at(self.x, self.y - self.vy * dt - 2)
             if self.y >= floor:
                 self.y = floor

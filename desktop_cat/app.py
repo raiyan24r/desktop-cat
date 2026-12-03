@@ -697,6 +697,10 @@ class App:
                     time.monotonic() % 100, b.task_name, b.anim, b.x, b.y, b.surface, b.airborne), flush=True)
                 return time.monotonic() < end
             GLib.timeout_add(250, tr)
+        elif cmd == 'props':                     # debugging: prop windows and their X input areas
+            for p in self.props:
+                print('PROP %s carried=%s cursor=%s pos=(%.0f,%.0f) input=%s' % (
+                    p.kind, p.carried, p.held_by_cursor, p.x, p.y, x_input_rects(p.win)), flush=True)
         elif cmd == 'clear':
             for p in list(self.props):
                 self.remove_prop(p)
@@ -716,6 +720,30 @@ class App:
         self.sounds.stop()
         Gtk.main_quit()
         return False
+
+
+def x_input_rects(win):
+    """The window's input-shape rectangles as the X server sees them (debugging)."""
+    import ctypes
+    gi.require_version('GdkX11', '3.0')
+    from gi.repository import GdkX11  # noqa: F401
+    gw = win.get_window()
+    if gw is None:
+        return None
+    xext = ctypes.CDLL('libXext.so.6')
+    x11 = ctypes.CDLL('libX11.so.6')
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    dpy = ctypes.c_void_p(x11.XOpenDisplay(None))
+
+    class Rect(ctypes.Structure):
+        _fields_ = [('x', ctypes.c_short), ('y', ctypes.c_short),
+                    ('w', ctypes.c_ushort), ('h', ctypes.c_ushort)]
+    xext.XShapeGetRectangles.restype = ctypes.POINTER(Rect)
+    count, order = ctypes.c_int(), ctypes.c_int()
+    rects = xext.XShapeGetRectangles(dpy, ctypes.c_ulong(gw.get_xid()), 2, ctypes.byref(count), ctypes.byref(order))
+    out = [(rects[i].x, rects[i].y, rects[i].w, rects[i].h) for i in range(count.value)]
+    x11.XCloseDisplay(dpy)
+    return out
 
 
 SYSTEM_AUTOSTART = '/etc/xdg/autostart/desktop-cat.desktop'

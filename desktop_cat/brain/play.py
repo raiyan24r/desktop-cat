@@ -16,6 +16,10 @@ class Play:
             t += dt
             if toy.carried:
                 continue
+            if toy.dragging:                       # you're holding it: just watch, ready to pounce
+                self.face_to(toy.x)
+                self.play('crouch_stalk', self.side_view())
+                continue
             self.needs['fun'] = min(100, self.needs['fun'] + config.NEEDS['fun']['play_restores_per_s'] * dt)
             dx = toy.x - self.x
             if toy.airborne or abs(dx) > 26 * P:
