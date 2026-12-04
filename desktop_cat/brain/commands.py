@@ -329,19 +329,24 @@ class Commands:
         yield from self.wait(1.5)
 
     def listening_cue(self):
-        """Mic is open: turn to the user, ears up, listening bubble until something is heard."""
+        """Mic is open: turn to the user, ears up, listening bubble until something is heard.
+        Works while asleep too: Gizmo wakes at its name."""
         self.app.listening_text('')
         if not (self.held or self.airborne or self.climbing):
-            if self.sleeping:
-                self.sleeping = False
-            self.start(self.t_listening(), 't_listening')
+            was_asleep = self.sleeping or self.busy_with('t_sleep')
+            self.sleeping = False
+            self.away = False
+            self.start(self.t_listening(was_asleep), 't_listening')
 
     def heard_nothing(self):
         if self.busy_with('t_listening'):
             self.task = None
 
-    def t_listening(self):
+    def t_listening(self, woke=False):
         yield
+        if woke:                                   # heard its name in its sleep
+            self.play('wake_up', 'front', restart=True)
+            yield from self.wait(min(0.8, self.anim_len()))
         yield from self.play_once('ear_twitch', 'front')
         yield from self.play_for('watch_typing', 'front', 8)
 

@@ -3,10 +3,11 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 from gi.repository import GLib
 
-from .voice_commands import parse
+from .voice_commands import parse, parse_best
 
 DATA = os.path.join(os.environ.get('XDG_DATA_HOME', os.path.expanduser('~/.local/share')), 'desktop-cat')
 VENV = os.path.join(DATA, 'voice-venv')
@@ -85,19 +86,25 @@ class Voice:
             for line in self.pending:
                 self.send(line)
             self.pending = []
+        elif kind == 'speech':
+            self.app.hearing_until = time.monotonic() + 2.5      # ear badge: someone's talking
+        elif kind == 'speech_end':
+            self.app.hearing_until = 0
         elif kind in ('listening', 'wake'):
-            self.app.sounds.play('bell', 0.5, force=True)     # mic is open: chime
-            b.listening_cue()
-            if kind == 'wake':
-                self.app.caption('heard: “Gizmo”', '→ listening…', 3)
+            self.app.sounds.play('bell', 0.5, force=True, feedback=True)   # mic open / heard the name
+            self.app.hearing_until = 0
+            b.listening_cue()                                  # turns to you + live bubble
         elif kind == 'partial':
             self.app.listening_text(ev.get('text', ''))
         elif kind == 'thinking':
             self.app.listening_text(self.app.live_text or '…', done=True)
         elif kind == 'heard':
-            self.command(ev.get('text', ''), source='voice')
+            self.command(ev.get('text', ''), source='voice', alt=ev.get('alt', ''))
         elif kind == 'nothing':
-            self.app.caption('heard: (nothing)', '→ try again, a bit louder', 3)
+            if self.captions():
+                self.app.caption('heard: (nothing)', '→ try again, a bit louder', 3)
+            else:
+                self.app.say('?', 1.5)
             b.heard_nothing()
         elif kind == 'error':
             print('desktop-cat voice:', ev.get('msg'), file=sys.stderr)
@@ -112,6 +119,12 @@ class Voice:
             self.app.say_text('waking up my ears...', 10)
         return self.send('listen')
 
+    def captions(self):
+        return self.app.settings.get('captions', True)
+
+    def wake_active(self):
+        return bool(self.app.settings.get('wake_word') and self.proc and self.proc.poll() is None and self.ready)
+
     def set_wake(self, on):
         self.app.settings['wake_word'] = bool(on)
         if on:
@@ -119,13 +132,16 @@ class Voice:
         elif self.proc and self.proc.poll() is None:
             self.send('wake off')
 
-    def command(self, text, source='typed'):
-        intent, arg = parse(text)
+    def command(self, text, source='typed', alt=''):
+        (intent, arg), text = parse_best(text, alt)
         if source == 'voice':
-            self.app.sounds.play('chirp', 0.5, force=True)
+            self.app.sounds.play('chirp', 0.5, force=True, feedback=True)
         result = self.app.brain.obey(intent, arg)
         heard = text.strip().strip('.!?') or '…'
-        self.app.caption('heard: “%s”' % heard, '→ ' + result, 4.5)
+        if self.captions():
+            self.app.caption('heard: “%s”' % heard, '→ ' + result, 4.5)
+        else:
+            self.app.bubble = None                # the live bubble goes away once Gizmo acts
         print('desktop-cat heard (%s): %r -> %s' % (source, text, result), flush=True)
         return result
 

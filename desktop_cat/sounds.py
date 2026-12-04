@@ -190,8 +190,13 @@ class Sounds:
         except OSError:
             return None
 
-    def play(self, name, vol=1.0, force=False):
-        if not self.allowed():
+    def play(self, name, vol=1.0, force=False, feedback=False):
+        """feedback=True: a response to something the user just did (e.g. the listening chime);
+        it plays even in quiet hours / meetings, but never when sounds are switched off."""
+        if feedback:
+            if not (self.ready and self.player and self.app.settings.get('sound', True)):
+                return
+        elif not self.allowed():
             return
         now = time.monotonic()
         self.recent = [t for t in self.recent if now - t < 60]

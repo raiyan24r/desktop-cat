@@ -76,6 +76,7 @@ class App:
         self._bbox_cache = {}
         self.hidden_until = 0
         self.quiet_until = 0
+        self.hearing_until = 0
         self.started = time.monotonic()
 
         P = self.scale
@@ -415,12 +416,36 @@ class App:
         cr.get_source().set_filter(cairo.FILTER_NEAREST)
         cr.paint()
         cr.restore()
+        if self.voice.wake_active() and not (self.bubble and time.monotonic() < self.bubble[1]
+                                                  and self.bubble[0].startswith('listen')):
+            self.draw_ear_badge(cr, surf, ox, oy)
         for p in self.particles:
             a = min(1.0, p['life'] / p['max'] * 1.6)
             name = {'heart': 'heart', 'z': 'z', 'note': 'note'}[p['kind']]
             draw_icon(cr, name, p['x'] - wx - 3 * P, p['y'] - wy - 6 * P, P * (2 if name == 'heart' else 2) // 2 or 1, a)
         if self.bubble and time.monotonic() < self.bubble[1]:
             self.draw_bubble(cr, self.bubble[0], b.x - wx, self.sprite_top_y() - wy)
+
+    def draw_ear_badge(self, cr, surf, ox, oy):
+        """Small ear tag beside Gizmo's head while the wake word is on; bars move while it hears speech."""
+        P = self.scale
+        x0, y0, x1, y1 = self.bbox(surf)
+        bx, by = ox + (x1 + 2) * P, oy + y0 * P
+        hearing = time.monotonic() < self.hearing_until
+        cr.set_source_rgba(1, 1, 1, 0.92)
+        cr.rectangle(bx - P, by - P, 15 * P, 7 * P)
+        cr.fill()
+        cr.set_source_rgba(0.23, 0.14, 0.08, 0.9)
+        cr.set_line_width(P * 0.7)
+        cr.rectangle(bx - P, by - P, 15 * P, 7 * P)
+        cr.stroke()
+        draw_icon(cr, 'ear', bx, by, P, 1.0 if hearing else 0.7)
+        t = time.monotonic()
+        for i in range(3):
+            hgt = 1 + int(2 * (1 + math.sin(t * 10 + i * 1.4))) if hearing else 1
+            cr.set_source_rgb(0.85, 0.3, 0.42) if hearing else cr.set_source_rgb(0.7, 0.62, 0.58)
+            cr.rectangle(bx + (8 + i * 2) * P, by + 2.5 * P - hgt * P / 2, P, hgt * P)
+            cr.fill()
 
     def draw_bubble(self, cr, kind, cx, top):
         P = self.scale
@@ -613,6 +638,14 @@ class App:
             ww.set_active(bool(self.settings.get('wake_word')))
             ww.connect('toggled', lambda w: self.voice.set_wake(w.get_active()))
             voice.append(ww)
+            cap = Gtk.CheckMenuItem(label='Show captions (what %s heard → doing)' % NAME)
+            cap.set_active(self.settings.get('captions', True))
+            cap.connect('toggled', lambda w: self.settings.__setitem__('captions', w.get_active()))
+            voice.append(cap)
+            if self.settings.get('wake_word'):
+                state = ('on: say “%s” — the ear tag shows it can hear you' % NAME if self.voice.wake_active()
+                         else 'starting up…')
+                self._item(voice, 'Wake word %s' % state, None, False)
             voice.append(Gtk.SeparatorMenuItem())
             for hint in ('Try: “climb up”, “follow me”, “act pretty”,', '“high five”, “go to the left screen”,',
                          '“play dead”, “dinner”, “good girl”'):
@@ -793,6 +826,8 @@ class App:
             self.voice.command(' '.join(words[1:]))
         elif cmd == 'wake-word':
             self.voice.set_wake(arg == 'on')
+        elif cmd == 'captions':
+            self.settings['captions'] = arg != 'off'
         elif cmd == 'travel':                    # travel up|down|side (to a neighbouring display)
             opts = [o for o in b.neighbors() if arg is None or o[0] == arg]
             cur = b.current_monitor()
@@ -914,6 +949,7 @@ Commands for a running Gizmo:
   listen                listen for a spoken instruction (needs voice-setup once)
   say <words>           give an instruction in words, e.g. say climb up
   wake-word on|off      always listen for "Gizmo, ..."
+  captions on|off       show/hide what Gizmo heard and what it's doing
   voice-setup           install voice commands (Whisper, runs offline)
   travel [up|down|side] wander to a neighbouring display
   hide [minutes] | show | quit

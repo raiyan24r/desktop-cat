@@ -82,7 +82,55 @@ RULES = [
 _COMPILED = [(re.compile(p, re.I), name) for p, name in RULES]
 
 
+VOCAB = sorted(set(_TREATS) | set('''
+    stop stay freeze wait quiet shush wake follow chase climb down hang left right top bottom screen display
+    monitor explore zoomies hunt attack fetch bring toy sleep nap snooze bed box treat snack dinner food eat
+    hungry feed laser feather mouse jingle yarn ball play come here sit lie loaf belly roll over spin dance
+    twirl meow speak stretch yawn wash groom scratch stare look jump pounce music hide good girl boy kitty
+    naughty hello high five wave shake paw pretty cute pose dead bang bow beg please tail blep tongue knead
+    biscuits kiss boop trick tricks window
+'''.split()))
+
+
+def correct(text):
+    """Snap near-miss words to Gizmo's vocabulary ("high fime" -> "high five", "act ready" -> "act pretty")."""
+    from difflib import get_close_matches
+    out = []
+    for w in re.findall(r"[a-z']+", (text or '').lower()):
+        if len(w) >= 3 and w not in VOCAB and w not in COMMON:
+            m = get_close_matches(w, VOCAB, n=1, cutoff=0.72)
+            w = m[0] if m else w
+        out.append(w)
+    return ' '.join(out)
+
+
+COMMON = set('''
+    the and you your what that this with have has had are was were for not but can will just how why when where
+    who which there their they them then than time its it's i'm im is it to of in on at be do does did get got
+    now one two out all any some very too much many more most also only into from about over after before
+    again here there yes yeah okay ok well think know want need make made going gonna said say says tell told
+'''.split()) - {'over', 'here'}
+
+
+def parse_best(*texts):
+    """Try each transcript as heard, then with near-miss words corrected; first understood wins."""
+    texts = [t for t in texts if t]
+    for t in texts:
+        r = _parse(t)
+        if r[0]:
+            return r, t
+    for t in texts:
+        r = _parse(correct(t))
+        if r[0]:
+            return r, t
+    return (None, None), (texts[0] if texts else '')
+
+
 def parse(text):
+    return _parse(text)
+
+
+def _parse(text):
     """-> (intent, arg) or (None, None)."""
     t = (text or '').lower().strip()
     t = re.sub(r"[^\w\s']", ' ', t)

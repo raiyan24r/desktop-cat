@@ -27,6 +27,28 @@ PROMPT = ("Gizmo, climb up. Gizmo, follow me. Gizmo, come here. Sit. Go to sleep
           "Climb down. Eat. Play with the yarn. Go to the left screen.")
 
 
+def wake_split(text):
+    """If text starts with Gizmo's name (allowing near-misses and a leading 'hey'), return the rest; else None."""
+    from difflib import SequenceMatcher
+    words = list(re.finditer(r"[A-Za-z']+", text or ''))
+    for i, w in enumerate(words[:3]):
+        cands = [w.group().lower()]
+        if i + 1 < len(words):                       # "giz mo", "gis mo"
+            cands.append(cands[0] + words[i + 1].group().lower())
+        known = ('gizmo', 'gismo', 'kismo', 'gizmoe', 'gizma', 'gisma', 'gizzmo', 'kizmo')
+        scored = []
+        for j, cand in enumerate(cands):
+            c = cand[:-2] if cand.endswith("'s") else cand.rstrip('s') if cand != 'gizmos' else 'gizmo'
+            score = 1.0 if c in known else SequenceMatcher(None, c, 'gizmo').ratio()
+            scored.append((score, j))
+        score, j = max(scored, key=lambda sj: (sj[0], sj[1]))
+        if score >= 0.72:
+            return text[words[i + j].end():].strip(' ,.!?:;-')
+        if w.group().lower() not in ('hey', 'hi', 'ok', 'okay', 'oh', 'um', 'uh', 'so', 'yo'):
+            break                                    # the name has to come first (after a greeting)
+    return None
+
+
 def emit(**kw):
     sys.stdout.write(json.dumps(kw) + '\n')
     sys.stdout.flush()
@@ -104,7 +126,7 @@ class Ears:
     def quick(self, audio):
         """Fast, rough transcript of the words so far (for the live bubble)."""
         segs, _ = self.model.transcribe(audio, language='en', beam_size=1, vad_filter=False,
-                                        initial_prompt=PROMPT, condition_on_previous_text=False,
+                                        initial_prompt='Gizmo.', condition_on_previous_text=False,
                                         without_timestamps=True)
         text = ' '.join(s.text for s in segs).strip()
         return '' if text.lower().strip(' .!?') in HALLUCINATIONS else text
@@ -119,8 +141,9 @@ class Ears:
             return ''
         return text
 
-    def utterance(self, max_wait=5.0, max_len=7.0, tail=0.8, live=False):
-        """Collect one spoken utterance (None if nobody spoke within max_wait)."""
+    def utterance(self, max_wait=5.0, max_len=7.0, tail=0.8, live=False, on_start=None, on_progress=None):
+        """Collect one spoken utterance (None if nobody spoke within max_wait).
+        on_start() runs when speech begins; on_progress(audio_so_far) runs about every 0.6 s while speaking."""
         got, speaking, silent = [], False, 0.0
         began = time.monotonic()
         self.last_partial = time.monotonic()
@@ -144,6 +167,9 @@ class Ears:
                     self.hot = self.hot + 1 if level > start_t else 0
                     if self.hot >= 2:                       # two loud chunks in a row: speech
                         speaking, got, self.hot = True, pre[:], 0
+                        self.last_partial = time.monotonic() - 0.3
+                        if on_start:
+                            on_start()
                     elif max_wait and time.monotonic() - began > max_wait:
                         return None
                 else:
@@ -151,15 +177,20 @@ class Ears:
                     silent = 0.0 if level > keep_t else silent + len(c) / RATE
                     if silent > tail or sum(len(g) for g in got) / RATE > max_len:
                         return np.concatenate(got)
-            if speaking and live and time.monotonic() - self.last_partial > 0.7:
+            if speaking and (live or on_progress) and time.monotonic() - self.last_partial > 0.6:
                 self.last_partial = time.monotonic()
                 so_far = np.concatenate(got)
                 if len(so_far) > RATE * 0.5:
-                    partial = self.quick(so_far)
-                    if partial:
-                        emit(event='partial', text=partial)
+                    if on_progress:
+                        on_progress(so_far)
+                    else:
+                        partial = self.quick(so_far)
+                        if partial:
+                            self.last_live = partial
+                            emit(event='partial', text=partial)
 
     def listen_once(self):
+        self.last_live = ''
         emit(event='listening')
         self.mic.start()
         audio = self.utterance(live=True)
@@ -171,25 +202,59 @@ class Ears:
             return
         emit(event='thinking')
         text = self.transcribe(audio)
-        text = WAKE.sub('', text).strip() if WAKE.match(text) else text
-        emit(event='heard', text=text, wake=False) if text else emit(event='nothing')
+        rest = wake_split(text)
+        text = rest if rest is not None else text
+        alt = wake_split(self.last_live)
+        alt = alt if alt is not None else self.last_live
+        emit(event='heard', text=text, alt=alt, wake=False) if (text or alt) else emit(event='nothing')
 
     def wake_loop_step(self):
-        audio = self.utterance(max_wait=0.5)
-        if audio is None or len(audio) < RATE * 0.35:
-            return
-        text = self.transcribe(audio)
-        m = WAKE.match(text)
-        if not m:
-            return
-        rest = text[m.end():].strip(' .,!?')
-        self.last_use = time.monotonic()
-        if rest:
-            emit(event='heard', text=rest, wake=True)
-        else:
-            emit(event='wake')                     # just "Gizmo!": listen for the actual command
-            self.listen_once()
+        """Always-on mode: react the moment an utterance starts with "Gizmo"."""
+        state = {'woke': False, 'live': ''}
 
+        def on_start():
+            emit(event='speech')                  # someone is talking: the ear badge reacts
+
+        def on_progress(so_far):
+            secs = len(so_far) / RATE
+            if not state['woke'] and secs > 3.0:
+                return                            # long chatter that didn't start with the name: stop checking
+            text = self.quick(so_far)
+            if not state['woke']:
+                rest = wake_split(text)
+                if rest is not None:
+                    state['woke'] = True
+                    emit(event='wake')            # chime + live bubble right away
+                    if rest:
+                        state['live'] = rest
+                        emit(event='partial', text=rest)
+            else:
+                rest = wake_split(text)
+                state['live'] = rest if rest is not None else text
+                emit(event='partial', text=state['live'])
+
+        audio = self.utterance(max_wait=0.5, max_len=8.0, on_start=on_start, on_progress=on_progress)
+        if audio is None:
+            return
+        if len(audio) < RATE * 0.35:
+            emit(event='speech_end')
+            return
+        if state['woke']:
+            emit(event='thinking')
+        text = self.transcribe(audio)
+        rest = wake_split(text)
+        if rest is None and state['woke']:
+            rest = ''                             # the quick pass heard the name; trust it
+        if rest is None:
+            emit(event='speech_end')
+            return
+        self.last_use = time.monotonic()
+        if not state['woke']:
+            emit(event='wake')
+        if rest or state['live']:
+            emit(event='heard', text=rest, alt=state['live'], wake=True)
+        else:
+            self.listen_once()                    # just "Gizmo!": now listen for the actual command
 
 def main():
     model_name = sys.argv[1] if len(sys.argv) > 1 else 'base.en'
