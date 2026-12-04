@@ -25,6 +25,7 @@ from .props_win import Prop  # noqa: E402
 from .sounds import Sounds  # noqa: E402
 from .sprites import load_sheets  # noqa: E402
 from . import voice as voice_mod  # noqa: E402
+from .brain.commands import TRICK_MENU  # noqa: E402
 
 FPS = 30
 NAME = config.SPEC['identity']['name']
@@ -74,10 +75,11 @@ class App:
         self.active = (None, '', '', None)   # xid, class, title, rect
         self._bbox_cache = {}
         self.hidden_until = 0
+        self.quiet_until = 0
         self.started = time.monotonic()
 
         P = self.scale
-        self.W, self.H = 72 * P, 64 * P
+        self.W, self.H = 112 * P, 72 * P          # extra room around the sprite for captions
         self.win = PetWindow(self.W, self.H, self.draw)
         self.win.connect('button-press-event', self.on_press)
         self.win.connect('button-release-event', self.on_release)
@@ -181,6 +183,8 @@ class App:
         return r[0] + r[2] / 2 if r else None
 
     def quiet(self):
+        if time.monotonic() < self.quiet_until:
+            return True
         if config.period().get('sound') is False:
             return True
         m = config.app_mood(*self.active_app())
@@ -257,7 +261,28 @@ class App:
 
     # ============================================================ bubbles & particles
     def say(self, kind, secs=2.0):
+        cur = self.bubble
+        if cur and time.monotonic() < cur[1] and (cur[0].startswith('text:') or cur[0].startswith('listen:')) \
+                and kind in ICONS:
+            return                                  # don't cover a caption / live transcript with an icon
         self.bubble = (kind, time.monotonic() + secs)
+
+    live_text = ''
+
+    def listening_text(self, text, done=False):
+        """The mic bubble: pulsing ear while listening, plus the words heard so far."""
+        self.live_text = text
+        shown = text if len(text) <= 34 else '…' + text[-33:]
+        self.bubble = (('listen:' if not done else 'listen-done:') + shown, time.monotonic() + (8 if not done else 6))
+
+    def say_text(self, text, secs=2.5):
+        self.bubble = ('text:' + text, time.monotonic() + secs)
+
+    def caption(self, line1, line2='', secs=4.0):
+        """Two-line caption above Gizmo, e.g. what it heard and what it's doing."""
+        lines = [l for l in (line1, line2) if l]
+        self.bubble = ('text:' + '\n'.join(l if len(l) <= 36 else l[:35] + '…' for l in lines),
+                       time.monotonic() + secs)
 
     def emit(self, kind):
         hx, hy = self.brain.x, self.sprite_top_y()
@@ -399,10 +424,32 @@ class App:
 
     def draw_bubble(self, cr, kind, cx, top):
         P = self.scale
-        rows, _ = ICONS[kind]
-        iw, ih = max(len(r) for r in rows), len(rows)
+        text = None
+        if kind.startswith('text:'):
+            text = kind[5:]
+            cr.select_font_face('Monospace', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            cr.set_font_size(4 * P)
+            lines = text.split('\n')
+            iw = int(max(cr.text_extents(l).x_advance for l in lines) / P) + 1
+            ih = 6 * len(lines) - 1
+        elif kind.startswith('listen'):
+            live = kind.split(':', 1)[1]
+            cr.select_font_face('Monospace', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            cr.set_font_size(4 * P)
+            tw = int(cr.text_extents(live).x_advance / P) + 2 if live else 0
+            iw, ih = 17 + tw, 5
+        else:
+            rows, _ = ICONS[kind]
+            iw, ih = max(len(r) for r in rows), len(rows)
         bw, bh = (iw + 6) * P, (ih + 5) * P
-        x = min(max(cx + 4 * P, 2), self.W - bw - 2)
+        bw = min(bw, self.W - 4 * P)
+        # centred over Gizmo, but kept inside the display Gizmo is on
+        b = self.brain
+        wx = b.x - self.W / 2
+        l, t, r, _ = self.desk.area_at(b.x, b.y - 10)
+        lo = max(2 * P, l - wx + 2 * P)
+        hi = min(self.W - bw - 2 * P, r - wx - bw - 2 * P)
+        x = min(max(cx - bw / 2, lo), max(lo, hi))
         y = max(2, top - bh - 5 * P)
         ink = (0.23, 0.14, 0.08)
         # pixel-art rounded box: fill, then 1-art-pixel outline with cut corners
@@ -431,7 +478,28 @@ class App:
         cr.rectangle(tx, y + bh + 2 * P, P, P)
         cr.rectangle(tx + P, y + bh + P, P, P)
         cr.fill()
-        draw_icon(cr, kind, x + 3 * P, y + (bh - ih * P) / 2, P)
+        if text is not None:
+            for i, line in enumerate(lines):
+                cr.set_source_rgb(*ink) if i == 0 else cr.set_source_rgb(0.75, 0.33, 0.1)
+                cr.move_to(x + 3 * P, y + 2.5 * P + (i * 6 + 4) * P)
+                cr.show_text(line)
+        elif kind.startswith('listen'):
+            # ear + sound bars that pulse while the mic is open, then the words heard so far
+            draw_icon(cr, 'ear', x + 3 * P, y + (bh - 5 * P) / 2, P)
+            t = time.monotonic()
+            done = kind.startswith('listen-done')
+            for i in range(4):
+                hgt = 1 if done else 1 + int(2.5 * (1 + math.sin(t * 9 + i * 1.3)))
+                cr.set_source_rgb(0.85, 0.3, 0.42)
+                cr.rectangle(x + (12 + i * 2) * P, y + bh / 2 - hgt * P / 2, P, hgt * P)
+                cr.fill()
+            live = kind.split(':', 1)[1]
+            if live:
+                cr.set_source_rgb(*ink)
+                cr.move_to(x + 21 * P, y + bh / 2 + 1.5 * P)
+                cr.show_text(live)
+        else:
+            draw_icon(cr, kind, x + 3 * P, y + (bh - ih * P) / 2, P)
 
     # ============================================================ input
     def on_press(self, _w, ev):
@@ -536,12 +604,22 @@ class App:
         to.set_submenu(toys)
         m.append(to)
         self._item(m, 'Call %s' % NAME, b.call)
+        m.append(self._submenu('Tricks', [(label, lambda i=intent: b.obey(i)) for label, intent in TRICK_MENU]))
+        m.append(self._submenu('Climb', self.climb_options()))
         if voice_mod.available():
-            self._item(m, 'Listen (say an instruction)', self.voice.listen)
-            ww = Gtk.CheckMenuItem(label='Listen for “%s, …”' % NAME)
+            voice = Gtk.Menu()
+            self._item(voice, 'Listen now (or middle-click %s)' % NAME, self.voice.listen)
+            ww = Gtk.CheckMenuItem(label='Always listen for “%s, …”' % NAME)
             ww.set_active(bool(self.settings.get('wake_word')))
             ww.connect('toggled', lambda w: self.voice.set_wake(w.get_active()))
-            m.append(ww)
+            voice.append(ww)
+            voice.append(Gtk.SeparatorMenuItem())
+            for hint in ('Try: “climb up”, “follow me”, “act pretty”,', '“high five”, “go to the left screen”,',
+                         '“play dead”, “dinner”, “good girl”'):
+                self._item(voice, hint, None, False)
+            vi = Gtk.MenuItem(label='Voice')
+            vi.set_submenu(voice)
+            m.append(vi)
         else:
             self._item(m, 'Set up voice commands…', self.voice.setup)
         if b.sleeping:
@@ -569,6 +647,38 @@ class App:
         m.show_all()
         m.popup_at_pointer(ev)
         self._menu = m
+
+    def _submenu(self, label, entries):
+        sub = Gtk.Menu()
+        for text, cb in entries:
+            self._item(sub, text, cb, cb is not None)
+        item = Gtk.MenuItem(label=label)
+        item.set_submenu(sub)
+        return item
+
+    def climb_options(self):
+        """Climbing moves that are possible from where Gizmo is right now."""
+        b = self.brain
+        out = []
+        if b.surface or b.climbing:
+            out.append(('Get down', lambda: b.obey('climb_down', None)))
+        elif self.climbable_window(b.x, b.y):
+            out.append(('Onto a window', lambda: b.obey('climb_up', None)))
+        if b.maximized_window() and not b.surface:
+            out.append(('Hang from the top edge', lambda: b.obey('hang', None)))
+        labels = {'up': 'Up to the screen above', 'down': 'Down to the screen below',
+                  'left': 'Over to the left screen', 'right': 'Over to the right screen'}
+        cur = b.current_monitor()
+        reachable = set()
+        for kind, side, mon in b.neighbors(cur):
+            reachable.add(kind if kind != 'side' else ('left' if side < 0 else 'right'))
+            for k2, s2, m2 in b.neighbors(mon):
+                if cur and m2['g'] != cur['g']:
+                    reachable.add(k2 if k2 != 'side' else ('left' if s2 < 0 else 'right'))
+        for where in ('up', 'down', 'left', 'right'):
+            if where in reachable:
+                out.append((labels[where], lambda w=where: b.obey('screen', w)))
+        return out or [('Nothing to climb here', None)]
 
     def show_prop_menu(self, prop, ev):
         m = Gtk.Menu()

@@ -85,13 +85,19 @@ class Voice:
             for line in self.pending:
                 self.send(line)
             self.pending = []
-        elif kind == 'listening':
+        elif kind in ('listening', 'wake'):
+            self.app.sounds.play('bell', 0.5, force=True)     # mic is open: chime
             b.listening_cue()
-        elif kind == 'wake':
-            b.listening_cue()
+            if kind == 'wake':
+                self.app.caption('heard: “Gizmo”', '→ listening…', 3)
+        elif kind == 'partial':
+            self.app.listening_text(ev.get('text', ''))
+        elif kind == 'thinking':
+            self.app.listening_text(self.app.live_text or '…', done=True)
         elif kind == 'heard':
             self.command(ev.get('text', ''), source='voice')
         elif kind == 'nothing':
+            self.app.caption('heard: (nothing)', '→ try again, a bit louder', 3)
             b.heard_nothing()
         elif kind == 'error':
             print('desktop-cat voice:', ev.get('msg'), file=sys.stderr)
@@ -100,9 +106,10 @@ class Voice:
     # ---------------------------------------------------------------- actions
     def listen(self):
         if not available():
-            self.app.say('?', 2)
+            self.app.say_text('voice not set up', 3)
             return False
-        self.app.brain.listening_cue(loading=not self.ready)
+        if not self.ready:
+            self.app.say_text('waking up my ears...', 10)
         return self.send('listen')
 
     def set_wake(self, on):
@@ -114,7 +121,11 @@ class Voice:
 
     def command(self, text, source='typed'):
         intent, arg = parse(text)
+        if source == 'voice':
+            self.app.sounds.play('chirp', 0.5, force=True)
         result = self.app.brain.obey(intent, arg)
+        heard = text.strip().strip('.!?') or '…'
+        self.app.caption('heard: “%s”' % heard, '→ ' + result, 4.5)
         print('desktop-cat heard (%s): %r -> %s' % (source, text, result), flush=True)
         return result
 

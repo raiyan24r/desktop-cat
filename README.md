@@ -67,21 +67,31 @@ desktop-cat voice-setup
 You can also use "Set up voice commands…" in the menu.
 
 **Talking to Gizmo:**
-- **Push-to-talk:** middle-click Gizmo, choose "Listen" in the menu, or bind `desktop-cat listen` to a key. Gizmo turns to you with an ear bubble while it listens.
-- **Wake word:** tick "Listen for "Gizmo, …"" in the menu, then say for example "Gizmo, climb up". The microphone stays on while this is ticked.
+- **Push-to-talk:** middle-click Gizmo, use Voice → "Listen now" in the menu, or bind `desktop-cat listen` to a key.
+  - A chime plays and a bubble with a pulsing ear appears while the microphone is on.
+  - The words Gizmo hears appear in that bubble as you speak.
+- **Wake word:** tick Voice → "Always listen for "Gizmo, …"", then say for example "Gizmo, climb up". The microphone stays on while this is ticked.
+- **Captions:** after every command, a caption shows what Gizmo heard and what it's doing:
+
+  ```text
+  heard: "go to the left screen"
+  → going to the left display
+  ```
 
 **Things to say:**
-- climb up / climb down / hang from the window
-- follow me / come here / stop / stay
-- go to the left (top, bottom, other) screen
-- go left / go right
-- sit / lie down / roll over / spin / meow / stretch / jump
-- go to sleep / wake up
-- dinner / treat (fish, chicken, creamy, catnip)
-- laser / feather / yarn / mouse / zoomies
-- good girl / no!
+- **Moving:** climb up / climb down / hang from the window / follow me / come here / stop / go explore
+- **Displays:** go to the left (top, bottom, other) screen / go left / go right
+- **Tricks:**
+  - sit, act pretty, high five, wave, shake paw, beg, roll over
+  - play dead, take a bow, spin, jump, chase your tail
+  - blep, make biscuits, give me a kiss
+  - do a trick (Gizmo picks one)
+- **Food, toys and play:** dinner / treat (fish, chicken, creamy, catnip) / laser / feather / yarn / mouse / zoomies / get it / fetch
+- **Everyday:** go to sleep / go to your bed / wake up / how are you / be quiet / good girl / no!
 
-Gizmo is a cat, so about one trick in eight gets ignored with a flick of the ear. Practical requests (food, treats, toys, stop, hide) always work.
+Gizmo is a cat, so about one trick in eight gets ignored with a flick of the ear. Say it again within 30 seconds and Gizmo does it. Practical requests (food, treats, toys, stop, quiet, hide) always work. Speaking to a sleeping Gizmo wakes it up.
+
+Tricks and climbing are also in the right-click menu, under **Tricks** and **Climb**. Climb only lists moves that are possible from where Gizmo is.
 
 To give an instruction by typing instead:
 

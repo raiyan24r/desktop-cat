@@ -3,33 +3,69 @@ import random
 
 from .common import clamp, SIDE  # noqa: F401  (SIDE kept for symmetry with other mixins)
 
-ALWAYS = {'feed', 'treat', 'laser', 'feather', 'yarn', 'mouse_toy', 'jingle', 'hide', 'stay', 'wake', 'scold'}
+ALWAYS = {'feed', 'treat', 'laser', 'feather', 'yarn', 'mouse_toy', 'jingle', 'hide', 'stay', 'wake', 'scold',
+          'quiet', 'status'}
 TRICKS = {  # intent -> (animation, view or None for a front-ish view)
     'sit': ('idle_sit', None), 'lie_down': ('loaf', None), 'belly': ('belly_flop', 'side'),
     'spin': ('happy_spin', 'front'), 'meow': ('meow', 'front'), 'stretch': ('stretch', 'side'),
     'yawn': ('yawn', 'front'), 'groom': ('wash_face', None), 'stare': ('stare_down', 'front'),
     'jump': ('pounce', 'side'), 'music': ('head_bob_music', 'front'),
+    'high_five': ('high_five', 'front'), 'wave': ('wave', 'front'), 'shake': ('shake_paw', 'front'),
+    'bow': ('bow', 'side'), 'beg': ('beg_sit_pretty', 'front'), 'roll_over': ('roll_over', 'side'),
+    'chase_tail': ('chase_tail_spin', 'side'), 'blep': ('tongue_blep', 'front'), 'knead': ('purr_knead', 'front'),
+    'head_bonk': ('head_bonk', 'side'), 'scratch': ('scratch_window', 'side'), 'look_up': ('look_up', 'front'),
 }
+DOING = {  # caption text: what Gizmo does for each intent
+    'stay': 'staying put', 'quiet': 'being quiet for 30 min', 'wake': 'waking up', 'status': 'telling you',
+    'come': 'coming over', 'follow': 'following your cursor', 'climb_up': 'climbing up', 'climb_down': 'climbing down',
+    'hang': 'hanging from the edge', 'go_left': 'going left', 'go_right': 'going right', 'zoomies': 'zoomies!',
+    'nap': 'going to sleep', 'feed': 'heading to the food bowl', 'treat': 'getting a treat', 'laser': 'chasing the laser',
+    'feather': 'playing with the feather', 'yarn': 'playing with the yarn', 'mouse_toy': 'playing with the mouse',
+    'jingle': 'playing with the jingle ball', 'hide': 'hiding for 30 min', 'praise': 'happy to hear it',
+    'scold': 'sulking...', 'hello': 'saying hi', 'act_pretty': 'acting pretty', 'play_dead': 'playing dead',
+    'hunt': 'hunting your cursor', 'fetch': 'fetching a toy', 'explore': 'exploring another display',
+    'go_bed': 'going to bed', 'sit': 'sitting', 'lie_down': 'lying down', 'belly': 'showing the belly',
+    'spin': 'spinning', 'meow': 'meowing', 'stretch': 'stretching', 'yawn': 'yawning', 'groom': 'grooming',
+    'stare': 'staring at you', 'jump': 'pouncing', 'music': 'vibing', 'high_five': 'high five!', 'wave': 'waving',
+    'shake': 'shaking paws', 'bow': 'taking a bow', 'beg': 'begging', 'roll_over': 'rolling over',
+    'chase_tail': 'chasing the tail', 'blep': 'blep', 'knead': 'making biscuits', 'head_bonk': 'head bonk!',
+    'scratch': 'scratching', 'look_up': 'looking up', 'trick': 'doing a trick',
+}
+
+# what shows in the menu's Tricks list (label, intent)
+TRICK_MENU = [('Sit', 'sit'), ('Act pretty', 'act_pretty'), ('High five', 'high_five'), ('Wave', 'wave'),
+              ('Shake paw', 'shake'), ('Beg', 'beg'), ('Roll over', 'roll_over'), ('Play dead', 'play_dead'),
+              ('Bow', 'bow'), ('Spin', 'spin'), ('Jump', 'jump'), ('Speak', 'meow'), ('Chase your tail', 'chase_tail'),
+              ('Blep', 'blep'), ('Make biscuits', 'knead'), ('Head bonk', 'head_bonk'), ('Lie down', 'lie_down'),
+              ('Surprise me', 'trick')]
 
 
 class Commands:
     def obey(self, intent, arg=None):
         """Carry out an instruction. Returns a short description of what Gizmo does."""
+        result = self._obey(intent, arg)
+        if result == intent or result is None:
+            result = DOING.get(intent, intent or "didn't understand")
+            if intent == 'treat' and arg:
+                result = 'getting a %s treat' % arg
+        return result
+
+    def _obey(self, intent, arg=None):
         if self.held or self.airborne:
             return 'busy'
         app = self.app
         if intent is None:
             self.start(self.t_confused(), 't_confused')
             return "didn't understand"
-        if self.sleeping and intent not in ('wake', 'feed', 'treat', 'stay', 'hide'):
-            self.start(self.t_sleepy_ignore(), 't_poke')
-            return 'asleep'
+        if self.sleeping and intent not in ('nap', 'quiet', 'hide', 'stay'):
+            self.sleeping = False                  # spoken to: wakes up and does it
+            self.sound('yawn', 0.4)
         last = getattr(self, 'last_ignored', (None, -99.0))
         repeated = last[0] == intent and self.now - last[1] < 30
         if intent not in ALWAYS and not repeated and random.random() < 0.12:   # being a cat
             self.last_ignored = (intent, self.now)
             self.start(self.t_ignore(), 't_ignore')
-            return 'ignored you (cat) - say it again'
+            return 'ignoring you (cat) - say it again'
         if repeated:                                # asked twice: fine, fine...
             self.last_ignored = (None, -99.0)
             self.sound('mew', 0.6)
@@ -76,6 +112,30 @@ class Commands:
             self.start(self.t_scolded(), 't_scolded')
         elif intent == 'hello':
             self.start(self.t_hello(), 't_hello')
+        elif intent == 'act_pretty':
+            self.start(self.t_act_pretty(), 't_trick')
+        elif intent == 'play_dead':
+            self.start(self.t_play_dead(), 't_trick')
+        elif intent == 'trick':
+            choice = random.choice([i for _, i in TRICK_MENU if i not in ('trick', 'sit', 'lie_down')])
+            return 'trick: ' + self.obey(choice)
+        elif intent == 'hunt':
+            self.start(self.t_hunt(), 't_hunt')
+        elif intent == 'fetch':
+            self.start(self.t_fetch(), 't_fetch')
+        elif intent == 'explore':
+            return self.obey_screen('any')
+        elif intent == 'go_bed':
+            spot = app.find_any(('bed', 'box'))
+            if not spot:
+                app.add_prop('bed')
+            self.start(self.t_sleep(), 't_sleep')
+        elif intent == 'status':
+            self.start(self.t_status(), 't_status')
+        elif intent == 'quiet':
+            app.quiet_until = self.now + 30 * 60
+            app.sounds.purr(False)
+            app.say_text('ok... quiet for 30 min', 3)
         elif intent in TRICKS:
             name, view = TRICKS[intent]
             self.start(self.t_trick(name, view), 't_trick')
@@ -169,6 +229,70 @@ class Commands:
             self.say('heart', 1.5)
         yield from self.play_for('idle_sit', 'front', 1.5)
 
+    def t_act_pretty(self):
+        yield
+        self.app.sounds.play('mew', 0.5)
+        self.play('act_pretty', 'front')
+        t = 0.0
+        while t < 6:
+            t += yield
+            if random.random() < 0.08:
+                self.app.emit('heart')
+        yield from self.play_once('slow_blink', 'front')
+
+    def t_play_dead(self):
+        yield
+        self.say('!', 0.8)
+        yield from self.play_once('startled', self.side_view())
+        yield from self.play_for('play_dead', self.side_view(), 5)
+        yield from self.play_once('shake_off', 'front')
+        self.say('heart', 1.5)
+
+    def t_hunt(self):
+        yield
+        P = self.app.scale
+        yield from self.walk_to(self.cursor_x, 'crouch_stalk', near=28 * P / 3, give_up=12)
+        self.face_to(self.cursor_x())
+        yield from self.play_once('butt_wiggle', self.side_view())
+        yield from self.play_once('pounce', self.side_view())
+        if self.cursor_near(90):
+            yield from self.play_once('swat_cursor', self.side_view())
+
+    def t_fetch(self):
+        yield
+        P = self.app.scale
+        toy = self.app.find_prop('mouse')
+        if not toy:
+            left, right, floor = self.bounds()
+            from ..props_win import Prop
+            toy = Prop(self.app, 'mouse', clamp(self.x + self.facing * 120 * P, left, right), floor - 60)
+            self.app.props.append(toy)
+            while toy.airborne:
+                yield
+        yield from self.walk_to(lambda: toy.x - self.facing * 14 * P, 'trot', near=6)
+        self.face_to(toy.x)
+        toy.carried = True
+        toy.place()
+        yield from self.walk_to(self.cursor_x, 'carry_toy_in_mouth', near=40 * P / 3)
+        toy.x, toy.y = self.x + self.facing * 14 * P, self.y
+        self.play('bring_toy_drop', self.front_view(), restart=True)
+        yield from self.wait(self.anim_len() * 0.5)
+        toy.carried = False
+        toy.place()
+        yield from self.wait(self.anim_len() * 0.5)
+        self.say('heart', 2)
+        self.sound('chirp', 0.7)
+
+    def t_status(self):
+        yield
+        mood = self.mood_text()
+        self.sound('mew' if mood in ('content', 'very happy') else 'meow', 0.7)
+        self.app.say_text("I'm %s" % mood, 3)
+        anim = {'very happy': 'happy_spin', 'content': 'slow_blink', 'hungry': 'point_at_bowl',
+                'very hungry': 'hungry_meow_long', 'sleepy': 'yawn', 'wants attention': 'plead_eyes',
+                'bored': 'sulk_back_turned'}.get(mood, 'meow')
+        yield from self.play_once(anim, 'back' if anim == 'sulk_back_turned' else 'front')
+
     def t_praised(self):
         yield
         self.say('heart', 2)
@@ -204,21 +328,22 @@ class Commands:
         self.app.emit('z')
         yield from self.wait(1.5)
 
-    def listening_cue(self, loading=False):
-        """Ears perk up while the mic is open."""
-        self.app.say('...' if loading else 'ear', 8 if loading else 6)
-        if not (self.held or self.airborne or self.climbing or self.sleeping):
+    def listening_cue(self):
+        """Mic is open: turn to the user, ears up, listening bubble until something is heard."""
+        self.app.listening_text('')
+        if not (self.held or self.airborne or self.climbing):
+            if self.sleeping:
+                self.sleeping = False
             self.start(self.t_listening(), 't_listening')
 
     def heard_nothing(self):
-        self.app.say('?', 1.2)
         if self.busy_with('t_listening'):
             self.task = None
 
     def t_listening(self):
         yield
         yield from self.play_once('ear_twitch', 'front')
-        yield from self.play_for('look_up', 'front', 6)
+        yield from self.play_for('watch_typing', 'front', 8)
 
     def t_confused(self):
         yield

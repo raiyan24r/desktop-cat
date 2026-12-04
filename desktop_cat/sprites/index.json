@@ -746,6 +746,48 @@
    "fps": 4,
    "loop": true,
    "anchor": "ledge33"
+  },
+  "high_five": {
+   "frames": 7,
+   "fps": 5,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "wave": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "shake_paw": {
+   "frames": 6,
+   "fps": 5,
+   "loop": false,
+   "anchor": "feet"
+  },
+  "act_pretty": {
+   "frames": 6,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "play_dead": {
+   "frames": 4,
+   "fps": 2,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "bow": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": "feet"
+  },
+  "roll_over": {
+   "frames": 8,
+   "fps": 7,
+   "loop": false,
+   "anchor": "feet"
   }
  }
 }

@@ -1306,3 +1306,81 @@ ANIMS.update({
     'climb_wall_down': A(climb_wall_down, 6, 8),
     'hang_below': A(hang_below, 4, 4, anchor='ledge%d' % P.HANG_GRIP),
 })
+
+
+# ---------------------------------------------------------------- tricks (v3)
+def high_five(i, n):
+    p = P.sit()
+    k = [0.4, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5][i]
+    p['paws'] = dict(p['paws'], fr=(3.0 + 2.6 * k, 1.95 + 15.0 * k, 3.0 + 1.0 * k))
+    p['knees'] = {'fr': (3.4 + 1.6 * k, 6.0 + 6.0 * k, 2.8)}
+    p['beans'] = {'fr': (1.0, 0.1, 0.2)} if k > 0.9 else None
+    p['eyes'] = 'happy' if k > 0.9 else 'open'
+    p['head_rot'] = (0.0, 0.1, 0.12 * k)
+    return p
+
+
+def wave(i, n):
+    p = P.sit()
+    a = TAU * i / n
+    p['paws'] = dict(p['paws'], fr=(4.6 + 0.6 * math.sin(a), 15.0 + 0.6 * math.cos(a * 2), 3.4 + 2.0 * math.sin(a)))
+    p['knees'] = {'fr': (4.4, 11.0, 3.0)}
+    p['beans'] = {'fr': (1.0, 0.1, 0.2)}
+    p['eyes'] = 'happy'
+    p['head_rot'] = (0.0, 0.05, 0.12 * math.sin(a))
+    P.wag_tail(p, 1.2, a)
+    return p
+
+
+def shake_paw(i, n):
+    p = P.sit()
+    up = [0.0, 1.0, 0.6, 1.0, 0.6, 1.0][i]
+    p['paws'] = dict(p['paws'], fr=(8.0, 6.0 + 1.2 * up, 2.6))
+    p['knees'] = {'fr': (5.4, 8.4, 2.6)}
+    p['eyes'] = 'open' if i == 0 else 'happy'
+    return p
+
+
+def act_pretty(i, n):
+    p = P.sit_pretty()
+    a = TAU * i / n
+    p['head_rot'] = (0.0, 0.12, 0.2 * math.sin(a))
+    p['eyes'] = ['open', 'half', 'closed', 'half', 'open', 'happy'][i]
+    p['blush'] = True
+    P.wag_tail(p, 0.8, a)
+    return p
+
+
+def play_dead(i, n):
+    p = P.lying_side()
+    p['eyes'] = 'closed' if i != 2 else 'half'          # a sneaky peek
+    p['tongue'] = 'out'
+    p['paws'] = dict(p['paws'], fr=(12.8, 4.6, 3.6), br=(-13.8, 4.4, 3.4))
+    return p
+
+
+def bow(i, n):
+    p = P.stretch()
+    p['eyes'] = 'open' if i < 3 else 'happy'
+    p['mouth'] = None
+    P.wag_tail(p, 1.4, TAU * i / n)
+    return p
+
+
+def roll_over(i, n):
+    stages = [P.stand(), P.loaf(), P.lying_side(), P.belly_up(), P.upside_down(), P.belly_up(),
+              P.lying_side(), P.stand()]
+    p = stages[i]
+    p['eyes'] = 'happy' if 2 <= i <= 5 else 'open'
+    return p
+
+
+ANIMS.update({
+    'high_five': A(high_five, 7, 5, False),
+    'wave': A(wave, 6, 8),
+    'shake_paw': A(shake_paw, 6, 5, False),
+    'act_pretty': A(act_pretty, 6, 4),
+    'play_dead': A(play_dead, 4, 2),
+    'bow': A(bow, 4, 4),
+    'roll_over': A(roll_over, 8, 7, False),
+})

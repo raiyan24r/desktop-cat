@@ -22,6 +22,7 @@ import numpy as np
 RATE = 16000
 CHUNK = 1600                     # 0.1 s of samples
 WAKE = re.compile(r"^\W*(hey\W+|okay\W+|ok\W+)?(gizmo|gismo|gizmos|gizmo's|kismo|gizmoe|gisma|gizma)\b[\s,.!?:-]*", re.I)
+HALLUCINATIONS = {'thank you', 'thanks for watching', 'you', 'bye', 'thank you for watching', 'so', 'okay'}
 PROMPT = ("Gizmo, climb up. Gizmo, follow me. Gizmo, come here. Sit. Go to sleep. "
           "Climb down. Eat. Play with the yarn. Go to the left screen.")
 
@@ -37,10 +38,20 @@ class Mic:
     def __init__(self):
         self.proc = None
         self.buf = []
+        self.dc = None
         self.lock = threading.Lock()
 
     def start(self):
         if self.proc and self.proc.poll() is None:
+            return
+        test = os.environ.get('GIZMO_VOICE_TEST_FILE')     # raw 16 kHz s16le, for testing without a mic
+        if test:                                           # replay it at real-time speed
+            script = ('import sys,time\nd=open(sys.argv[1],"rb").read()\n'
+                      'for i in range(0,len(d),3200):\n sys.stdout.buffer.write(d[i:i+3200]);'
+                      'sys.stdout.flush();time.sleep(0.1)\ntime.sleep(30)')
+            self.proc = subprocess.Popen([sys.executable, '-c', script, test], stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, bufsize=0)
+            threading.Thread(target=self._read, daemon=True).start()
             return
         if shutil.which('parec'):
             cmd = ['parec', '--format=s16le', '--rate=%d' % RATE, '--channels=1', '--latency-msec=60']
@@ -55,8 +66,11 @@ class Mic:
             data = proc.stdout.read(CHUNK * 2)
             if not data:
                 break
+            x = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
+            # some built-in mics sit at a big constant (DC) offset: track it and take it out
+            self.dc = 0.98 * self.dc + 0.02 * float(x.mean()) if self.dc is not None else float(x.mean())
             with self.lock:
-                self.buf.append(np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0)
+                self.buf.append(x - self.dc)
 
     def chunks(self):
         with self.lock:
@@ -80,56 +94,82 @@ class Ears:
         self.model = model
         self.mic = Mic()
         self.wake = False
-        self.noise = 0.004            # running noise-floor estimate
+        self.noise = None             # running noise-floor estimate (AC level of the room)
         self.last_use = time.monotonic()
 
-    def transcribe(self, audio):
-        segs, _ = self.model.transcribe(audio, language='en', beam_size=1, vad_filter=False,
-                                        initial_prompt=PROMPT, condition_on_previous_text=False)
-        return ' '.join(s.text for s in segs).strip()
+    def thresholds(self):
+        n = self.noise or 0.01
+        return max(0.018, n * 2.6), max(0.012, n * 1.7)     # (start speaking, still speaking)
 
-    def utterance(self, max_wait=4.0, max_len=7.0, tail=0.8):
+    def quick(self, audio):
+        """Fast, rough transcript of the words so far (for the live bubble)."""
+        segs, _ = self.model.transcribe(audio, language='en', beam_size=1, vad_filter=False,
+                                        initial_prompt=PROMPT, condition_on_previous_text=False,
+                                        without_timestamps=True)
+        text = ' '.join(s.text for s in segs).strip()
+        return '' if text.lower().strip(' .!?') in HALLUCINATIONS else text
+
+    def transcribe(self, audio):
+        segs, _ = self.model.transcribe(audio, language='en', beam_size=2, vad_filter=True,
+                                        vad_parameters={'min_silence_duration_ms': 300},
+                                        initial_prompt=PROMPT, condition_on_previous_text=False)
+        segs = [s for s in segs if s.no_speech_prob < 0.6]
+        text = ' '.join(s.text for s in segs).strip()
+        if text.lower().strip(' .!?') in HALLUCINATIONS:
+            return ''
+        return text
+
+    def utterance(self, max_wait=5.0, max_len=7.0, tail=0.8, live=False):
         """Collect one spoken utterance (None if nobody spoke within max_wait)."""
-        got, speaking, silent, waited = [], False, 0.0, 0.0
+        got, speaking, silent = [], False, 0.0
+        began = time.monotonic()
+        self.last_partial = time.monotonic()
+        self.hot = 0
         pre = []                                   # a little audio from before speech started
         while True:
             chunks = self.mic.chunks()
             if not chunks:
                 time.sleep(0.03)
-                if not speaking:
-                    waited += 0.03
-                    if max_wait and waited > max_wait:
-                        return None
+                if not speaking and max_wait and time.monotonic() - began > max_wait:
+                    return None
                 if self.mic.proc is None or self.mic.proc.poll() is not None:
                     return None
                 continue
             for c in chunks:
                 level = rms(c)
-                loud = level > max(0.012, self.noise * 3.0)
+                start_t, keep_t = self.thresholds()
                 if not speaking:
-                    self.noise = 0.95 * self.noise + 0.05 * level
-                    pre = (pre + [c])[-3:]
-                    waited += len(c) / RATE
-                    if loud:
-                        speaking, got = True, pre[:]
-                    elif max_wait and waited > max_wait:
+                    self.noise = level if self.noise is None else 0.93 * self.noise + 0.07 * min(level, start_t)
+                    pre = (pre + [c])[-4:]
+                    self.hot = self.hot + 1 if level > start_t else 0
+                    if self.hot >= 2:                       # two loud chunks in a row: speech
+                        speaking, got, self.hot = True, pre[:], 0
+                    elif max_wait and time.monotonic() - began > max_wait:
                         return None
                 else:
                     got.append(c)
-                    silent = 0.0 if loud else silent + len(c) / RATE
+                    silent = 0.0 if level > keep_t else silent + len(c) / RATE
                     if silent > tail or sum(len(g) for g in got) / RATE > max_len:
                         return np.concatenate(got)
+            if speaking and live and time.monotonic() - self.last_partial > 0.7:
+                self.last_partial = time.monotonic()
+                so_far = np.concatenate(got)
+                if len(so_far) > RATE * 0.5:
+                    partial = self.quick(so_far)
+                    if partial:
+                        emit(event='partial', text=partial)
 
     def listen_once(self):
         emit(event='listening')
         self.mic.start()
-        audio = self.utterance()
+        audio = self.utterance(live=True)
         if not self.wake:
             self.mic.stop()
         self.last_use = time.monotonic()
         if audio is None or len(audio) < RATE * 0.3:
             emit(event='nothing')
             return
+        emit(event='thinking')
         text = self.transcribe(audio)
         text = WAKE.sub('', text).strip() if WAKE.match(text) else text
         emit(event='heard', text=text, wake=False) if text else emit(event='nothing')
