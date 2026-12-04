@@ -71,7 +71,7 @@ You can also use "Set up voice commands…" in the menu.
   - A chime plays and a bubble with a pulsing ear appears while the microphone is on.
   - The words Gizmo hears appear in that bubble as you speak.
 - **Wake word:** tick Voice → "Always listen for "Gizmo, …"". The microphone stays on while this is ticked.
-  - Gizmo wears a small ear tag, and its bars move whenever it hears speech, so you can see it's listening.
+  - Optional ear tag: Voice → "Show ear tag" puts a small tag beside Gizmo whose bars move whenever it hears speech. It's off by default.
   - Say "Gizmo, climb up", or just "Gizmo", pause, then the command.
   - As soon as it catches its name, even asleep, Gizmo wakes, chimes, turns to you and opens the live bubble.
   - Near-misses like "Gismo" or "hey Gizmo" also work.
@@ -156,7 +156,7 @@ desktop-cat nap | wake
 desktop-cat pet [seconds] | poke | boop
 desktop-cat clear                put away bowl, treats and toys
 desktop-cat travel [up|down|side] wander to a neighbouring display
-desktop-cat listen | say <words> | wake-word on|off | captions on|off | voice-setup
+desktop-cat listen | say <words> | wake-word on|off | captions on|off | ear-tag on|off | voice-setup
 desktop-cat hide [minutes] | show | quit
 ```
 

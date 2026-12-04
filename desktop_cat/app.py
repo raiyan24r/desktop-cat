@@ -416,8 +416,8 @@ class App:
         cr.get_source().set_filter(cairo.FILTER_NEAREST)
         cr.paint()
         cr.restore()
-        if self.voice.wake_active() and not (self.bubble and time.monotonic() < self.bubble[1]
-                                                  and self.bubble[0].startswith('listen')):
+        if self.settings.get('ear_tag', False) and self.voice.wake_active() and not (
+                self.bubble and time.monotonic() < self.bubble[1] and self.bubble[0].startswith('listen')):
             self.draw_ear_badge(cr, surf, ox, oy)
         for p in self.particles:
             a = min(1.0, p['life'] / p['max'] * 1.6)
@@ -642,9 +642,12 @@ class App:
             cap.set_active(self.settings.get('captions', True))
             cap.connect('toggled', lambda w: self.settings.__setitem__('captions', w.get_active()))
             voice.append(cap)
+            tag = Gtk.CheckMenuItem(label='Show ear tag while listening for “%s”' % NAME)
+            tag.set_active(self.settings.get('ear_tag', False))
+            tag.connect('toggled', lambda w: self.settings.__setitem__('ear_tag', w.get_active()))
+            voice.append(tag)
             if self.settings.get('wake_word'):
-                state = ('on: say “%s” — the ear tag shows it can hear you' % NAME if self.voice.wake_active()
-                         else 'starting up…')
+                state = ('on: say “%s”' % NAME if self.voice.wake_active() else 'starting up…')
                 self._item(voice, 'Wake word %s' % state, None, False)
             voice.append(Gtk.SeparatorMenuItem())
             for hint in ('Try: “climb up”, “follow me”, “act pretty”,', '“high five”, “go to the left screen”,',
@@ -828,6 +831,8 @@ class App:
             self.voice.set_wake(arg == 'on')
         elif cmd == 'captions':
             self.settings['captions'] = arg != 'off'
+        elif cmd == 'ear-tag':
+            self.settings['ear_tag'] = arg == 'on'
         elif cmd == 'travel':                    # travel up|down|side (to a neighbouring display)
             opts = [o for o in b.neighbors() if arg is None or o[0] == arg]
             cur = b.current_monitor()
@@ -950,6 +955,7 @@ Commands for a running Gizmo:
   say <words>           give an instruction in words, e.g. say climb up
   wake-word on|off      always listen for "Gizmo, ..."
   captions on|off       show/hide what Gizmo heard and what it's doing
+  ear-tag on|off        show/hide the ear tag while listening for "Gizmo"
   voice-setup           install voice commands (Whisper, runs offline)
   travel [up|down|side] wander to a neighbouring display
   hide [minutes] | show | quit
