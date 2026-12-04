@@ -24,9 +24,15 @@ class Commands:
         if self.sleeping and intent not in ('wake', 'feed', 'treat', 'stay', 'hide'):
             self.start(self.t_sleepy_ignore(), 't_poke')
             return 'asleep'
-        if intent not in ALWAYS and random.random() < 0.12:       # being a cat
+        last = getattr(self, 'last_ignored', (None, -99.0))
+        repeated = last[0] == intent and self.now - last[1] < 30
+        if intent not in ALWAYS and not repeated and random.random() < 0.12:   # being a cat
+            self.last_ignored = (intent, self.now)
             self.start(self.t_ignore(), 't_ignore')
-            return 'ignored you (cat)'
+            return 'ignored you (cat) - say it again'
+        if repeated:                                # asked twice: fine, fine...
+            self.last_ignored = (None, -99.0)
+            self.sound('mew', 0.6)
         self.ignored_since = self.now
         if intent == 'stay':
             self.start(self.t_stay(), 't_stay')
